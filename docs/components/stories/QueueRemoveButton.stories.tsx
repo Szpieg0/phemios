@@ -54,10 +54,12 @@ export const Occurrences: Story = {
       });
     expect(buttons[0]!.getBoundingClientRect().width).toBe(24);
     expect(getComputedStyle(buttons[0]!).borderWidth).toBe("0px");
-    expect(getComputedStyle(buttons[0]!).color).toBe("rgb(255, 51, 51)");
+    const restingColour = getComputedStyle(buttons[0]!).color;
+    expect(restingColour).not.toBe("rgb(255, 51, 51)");
     buttons[0]!.focus();
     expect(getComputedStyle(buttons[0]!).borderWidth).toBe("0px");
-    expect(getComputedStyle(buttons[0]!).color).toBe("rgb(255, 51, 51)");
+    expect(getComputedStyle(buttons[0]!).color).toBe(restingColour);
+    expect(getComputedStyle(buttons[0]!).outlineWidth).toBe("2px");
     await userEvent.click(buttons[0]!);
     expect(
       canvas.getAllByRole("button", { name: "Retirer First Track de la liste de lecture" }),

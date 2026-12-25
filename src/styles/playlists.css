@@ -62,8 +62,9 @@ main > .playlist-page {
   flex: 0 1 200px;
   min-inline-size: 0;
 }
-.queue-title-filter input {
+.queue-title-filter .phemios-search-input {
   min-block-size: var(--form-control-height);
+  background: transparent;
 }
 .standalone-queue > .empty-state {
   flex: 1;

@@ -11,6 +11,7 @@ export function QueueRemoveButton(props: {
   return (
     <IconButton
       type="button"
+      tone="close"
       class="icon-button quiet icon-close queue-remove"
       disabled={props.disabled}
       label={t("Retirer {0} de la liste de lecture", props.title)}

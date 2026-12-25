@@ -203,7 +203,7 @@ button.cover-play.cover-queue-append {
 }
 
 :is(.playback-queue, .queue-add-panel, .transfer-selection-panel > .page-heading)
-  .icon-button:enabled:is(:hover, :focus-visible) {
+  .icon-button:where(:not(.queue-remove)):enabled:is(:hover, :focus-visible) {
   color: var(--accent);
   border-color: var(--accent);
 }

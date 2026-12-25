@@ -290,9 +290,11 @@ export const FilterTitles: Story = {
     const add = canvas.getByRole("button", { name: "Ajouter une piste" });
     for (let count = 0; count < 3; count++) {
       expect(filter).toBeDisabled();
+      expect(getComputedStyle(filter).backgroundColor).toBe("rgba(0, 0, 0, 0)");
       await userEvent.click(add);
     }
     expect(filter).toBeEnabled();
+    expect(getComputedStyle(filter).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     const field = filter.getBoundingClientRect();
     const collection = canvas
       .getByRole("button", { name: "Créer une collection" })
@@ -317,6 +319,7 @@ export const FilterTitles: Story = {
     expect(canvas.queryByRole("button", { name: "Effacer la recherche" })).toBeNull();
 
     await userEvent.type(filter, "Example Artist");
+    expect(getComputedStyle(filter).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     expect(canvas.getByText("Aucun résultat dans cette sélection.")).toBeVisible();
     const clear = canvas.getByRole("button", { name: "Effacer la recherche" });
     const clearRect = clear.getBoundingClientRect();
