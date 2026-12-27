@@ -166,7 +166,7 @@ export function FolderBrowser(props: {
       tabindex="-1"
       class="folder-browser"
       data-sort-scope
-      aria-label="Explorateur des dossiers de la bibliothèque"
+      aria-label={t("Explorateur des dossiers de la bibliothèque")}
     >
       <div
         class="folder-browser-navigation-view"
@@ -248,12 +248,12 @@ export function FolderBrowser(props: {
               <Show when={state.error()}>
                 <>
                   <Feedback error message={state.error()} />
-                  <Button onClick={state.retry}>Réessayer</Button>
+                  <Button onClick={state.retry}>{t("Réessayer")}</Button>
                 </>
               </Show>
               <Show when={state.busy()}>
                 <div role="status" class="folder-browser-loading">
-                  Chargement… <Button onClick={state.cancel}>Annuler</Button>
+                  {t("Chargement…")} <Button onClick={state.cancel}>{t("Annuler")}</Button>
                 </div>
               </Show>
               <Show
@@ -263,12 +263,12 @@ export function FolderBrowser(props: {
                     <Icon name="folder" />
                     <p>
                       {state.busy()
-                        ? "Lecture du dossier…"
+                        ? t("Lecture du dossier…")
                         : state.page()?.entries.length
-                          ? "Aucun élément ne correspond au filtre."
+                          ? t("Aucun élément ne correspond au filtre.")
                           : state.page()
-                            ? "Ce dossier est vide."
-                            : "Choisissez une bibliothèque."}
+                            ? t("Ce dossier est vide.")
+                            : t("Choisissez une bibliothèque.")}
                     </p>
                   </div>
                 }
@@ -304,7 +304,7 @@ export function FolderBrowser(props: {
               </Show>
               <Show when={state.page()?.nextCursor}>
                 <Button disabled={state.busy()} onClick={state.more}>
-                  Charger la suite
+                  {t("Charger la suite")}
                 </Button>
               </Show>
             </div>

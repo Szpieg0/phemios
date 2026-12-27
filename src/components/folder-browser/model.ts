@@ -1,6 +1,7 @@
+import { locale, t } from "../../i18n";
 import type { ImageFacts } from "../../library/detail-format";
 
-export type EntryKind = "directory" | "audio" | "pdf" | "image" | "file" | "link";
+export type EntryKind = "directory" | "audio" | "video" | "pdf" | "image" | "file" | "link";
 export interface DirectoryRef {
   id: string;
   rootId: string;
@@ -134,7 +135,7 @@ export function admitPage(
     (page.nextCursor !== null &&
       (typeof page.nextCursor !== "string" || !page.nextCursor || page.nextCursor.length > 1024))
   )
-    throw Error("Réponse de dossier incohérente.");
+    throw Error(t("Réponse de dossier incohérente."));
   const seen = new Set(previous?.entries.map((e) => e.id));
   for (const entry of page.entries) {
     if (
@@ -143,13 +144,13 @@ export function admitPage(
       entry.rootId !== rootId ||
       entry.parentId !== id ||
       !entry.name ||
-      !["directory", "audio", "pdf", "image", "file", "link"].includes(entry.kind) ||
+      !["directory", "audio", "video", "pdf", "image", "file", "link"].includes(entry.kind) ||
       seen.has(entry.id) ||
       (entry.readable !== undefined && typeof entry.readable !== "boolean") ||
       (entry.size !== undefined && (!Number.isSafeInteger(entry.size) || entry.size < 0)) ||
       (entry.modified !== undefined && !Number.isFinite(new Date(entry.modified).getTime()))
     )
-      throw Error("Entrée de dossier incohérente.");
+      throw Error(t("Entrée de dossier incohérente."));
     seen.add(entry.id);
   }
   if (
@@ -162,14 +163,25 @@ export function admitPage(
           v.id !== trail[i]?.id || v.rootId !== trail[i]?.rootId || v.name !== trail[i]?.name,
       ))
   )
-    throw Error("Le dossier a changé. Actualisez avant de continuer.");
+    throw Error(t("Le dossier a changé. Actualisez avant de continuer."));
   if ((previous?.entries.length ?? 0) + page.entries.length > 20000)
-    throw Error("Limite de 20 000 éléments chargés atteinte.");
+    throw Error(t("Limite de 20 000 éléments chargés atteinte."));
+}
+/**
+ * Aède files some video containers under audio or plain files. MP4 and WebM stay as reported because
+ * a library also holds audio in them; the other containers are never offered as tracks to play.
+ */
+export function presentedEntry(entry: FolderEntry): FolderEntry {
+  return (entry.kind === "audio" || entry.kind === "file") &&
+    /\.(mkv|m4v|mov|avi|vob|m2ts|mts|mpe?g|wmv|flv|ogv)$/i.test(entry.name)
+    ? { ...entry, kind: "video" }
+    : entry;
 }
 export const entryIcon = (kind: EntryKind) =>
   ({
     directory: "folder",
     audio: "playlist",
+    video: "video",
     pdf: "book",
     image: "image",
     file: "document",
@@ -177,23 +189,25 @@ export const entryIcon = (kind: EntryKind) =>
   })[kind];
 export function sizeLabel(bytes: number | undefined): string {
   if (bytes === undefined) return "—";
-  const units = ["o", "Kio", "Mio", "Gio", "Tio"];
+  const units =
+    locale() === "en" ? ["B", "KiB", "MiB", "GiB", "TiB"] : ["o", "Kio", "Mio", "Gio", "Tio"];
   let n = bytes,
     i = 0;
   while (n >= 1024 && i < units.length - 1) {
     n /= 1024;
     i++;
   }
-  return `${new Intl.NumberFormat("fr", { maximumFractionDigits: i ? 1 : 0 }).format(n)} ${units[i]}`;
+  return `${new Intl.NumberFormat(locale(), { maximumFractionDigits: i ? 1 : 0 }).format(n)} ${units[i]}`;
 }
 
 /** Human-readable kinds shared by rows and inspector; unknown metadata is never inferred. */
 export const entryKindLabel = (kind: EntryKind): string =>
   ({
-    directory: "Dossier",
-    audio: "Audio",
+    directory: t("Dossier"),
+    audio: t("Audio"),
+    video: t("Vidéo"),
     pdf: "PDF",
-    image: "Image",
-    file: "Fichier",
-    link: "Lien",
+    image: t("Image"),
+    file: t("Fichier"),
+    link: t("Lien"),
   })[kind];

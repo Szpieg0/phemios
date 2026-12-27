@@ -598,3 +598,29 @@ export const TextFramesFillTheSameSpace: Story = {
     canvasElement.dataset.textFramesChecked = "passed";
   },
 };
+
+const longRoots = demoRoots.map((root, index) =>
+  index ? root : { ...root, name: "COLLECTION_MUSICALE_FICTIVE_2026" },
+);
+const longRootProvider = demoProvider(0);
+/** Unbroken root and pinned folder names stay inside their framed sidebar buttons. */
+export const LongRootName: Story = {
+  render: () => (
+    <div style={{ width: "1000px" }}>
+      <FolderBrowser roots={longRoots} provider={longRootProvider} scope="long-root" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await c.findByRole("option", { name: /Aurora/ });
+    const button = canvasElement.querySelector(".folder-browser-sidebar button")!,
+      label = button.querySelector("span")!,
+      sidebar = canvasElement.querySelector(".folder-browser-sidebar")!;
+    expect(button).toHaveAttribute("title", "COLLECTION_MUSICALE_FICTIVE_2026");
+    expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(
+      button.getBoundingClientRect().right,
+    );
+    expect(sidebar.scrollWidth).toBeLessThanOrEqual(sidebar.clientWidth);
+    canvasElement.dataset.longRootChecked = "passed";
+  },
+};

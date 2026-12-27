@@ -1,4 +1,5 @@
 import { batch, createEffect, createSignal, onCleanup, untrack } from "solid-js";
+import { t } from "../../i18n";
 import { admitPage, type DirectoryRef, type FolderPage, type FolderProvider } from "./model";
 /** One cancelable read generation per owner/provider. Failed reads preserve the confirmed folder. */
 export function createFolderController(
@@ -39,7 +40,7 @@ export function createFolderController(
     try {
       const cursor = mode === "more" ? (previous?.nextCursor ?? null) : null;
       if (mode === "more" && (!previous || !cursor || cursors.has(cursor)))
-        throw Error("Pagination répétée ou indisponible.");
+        throw Error(t("Pagination répétée ou indisponible."));
       const next = await heldProvider.list(target.rootId, target.id, cursor, signal);
       if (!current() || signal.aborted) return;
       admitPage(next, target.rootId, target.id, mode === "more" ? previous : undefined);
@@ -47,7 +48,7 @@ export function createFolderController(
         next.nextCursor !== null &&
         (next.nextCursor === cursor || (mode === "more" && cursors.has(next.nextCursor)))
       )
-        throw Error("Pagination répétée.");
+        throw Error(t("Pagination répétée."));
       if (mode === "more") {
         if (cursor) cursors.add(cursor);
         setPage({ ...next, entries: [...(previous?.entries ?? []), ...next.entries] });
@@ -138,7 +139,7 @@ export function createFolderController(
       generation++;
       abort?.abort();
       setBusy(false);
-      setError("Chargement annulé.");
+      setError(t("Chargement annulé."));
     },
   };
 }

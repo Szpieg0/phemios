@@ -51,6 +51,7 @@ pub(crate) enum Action {
     },
     Select {
         source_kind: Kind,
+        language: Language,
     },
     Start {
         token: String,
@@ -85,6 +86,25 @@ pub(crate) enum Kind {
     Disc,
     Iso,
     Folder,
+}
+/// Interface language of the renderer; the system picker itself follows the operating system.
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Language {
+    Fr,
+    En,
+}
+impl Language {
+    fn picker_title(self, kind: Kind) -> &'static str {
+        match (self, kind) {
+            (Self::Fr, Kind::Disc) => "Sélectionner le DVD monté",
+            (Self::Fr, Kind::Iso) => "Ouvrir une image ISO de DVD",
+            (Self::Fr, Kind::Folder) => "Ouvrir un dossier VIDEO_TS",
+            (Self::En, Kind::Disc) => "Select the mounted DVD",
+            (Self::En, Kind::Iso) => "Open a DVD ISO image",
+            (Self::En, Kind::Folder) => "Open a VIDEO_TS folder",
+        }
+    }
 }
 // Zero is the reader's existing startup admission. Keep it through output reopening so
 // the watchdog cannot pause a resumed decoder against the retired audio lease.
@@ -456,14 +476,14 @@ pub(crate) async fn dvd(
                 publish_selection(&dvd, &publication, token, owner, selected, entry.volume)?;
                 Ok(result)
             }
-            Action::Select { source_kind } => {
+            Action::Select { source_kind, language } => {
                 permission()?; runtime(&app)?; reader(&app)?;
                 let mut mounted = if matches!(source_kind,Kind::Disc) { mounted_dvds()? } else { Vec::new() };
                 let path = if mounted.len()==1 { PathBuf::from(&mounted[0].1.path) } else {
                     let file = match source_kind {
-                        Kind::Iso => app.dialog().file().set_title("Ouvrir une image ISO de DVD").add_filter("DVD ISO", &["iso"]).blocking_pick_file(),
-                        Kind::Disc => app.dialog().file().set_title("Sélectionner le DVD monté").blocking_pick_folder(),
-                        Kind::Folder => app.dialog().file().set_title("Ouvrir un dossier VIDEO_TS").blocking_pick_folder(),
+                        Kind::Iso => app.dialog().file().set_title(language.picker_title(source_kind)).add_filter("DVD ISO", &["iso"]).blocking_pick_file(),
+                        Kind::Disc => app.dialog().file().set_title(language.picker_title(source_kind)).blocking_pick_folder(),
+                        Kind::Folder => app.dialog().file().set_title(language.picker_title(source_kind)).blocking_pick_folder(),
                     };
                     let Some(file) = file else { return Ok(Value::Null); };
                     file.into_path().map_err(|_| "Source DVD invalide.")?

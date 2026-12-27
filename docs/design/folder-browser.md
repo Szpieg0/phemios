@@ -64,3 +64,7 @@ Markdown (`.md` and `.markdown`, case insensitive) uses the same bounded UTF-8 c
 All expanded formats use the same padded content frame and retain the exact explorer bounds. The navigation subtree remains mounted, invisible and inert while the absolute content view covers it. This preserves directory-list scroll, selection, breadcrumbs and sort/grid state without another state store. Close/Escape restores the former focus target with `preventScroll`; account/navigation changes still retire the expanded content through the existing scope. Native shell resizing remains controlled by its flex layout, rather than a captured pixel height.
 
 Raw JSON/log/M3U/text and Markdown full-view frames fill the same remaining height with the same inner padding. The generic application `pre` height cap does not apply inside the full-view reader; the body owns scrolling rather than nesting a shorter raw-text scrollbar.
+
+## Video containers
+
+Aède can file a video container under audio because the scanner also reads audio from Matroska. The live provider presents MKV, M4V, MOV, AVI, VOB, M2TS and similar containers as videos, without a Play or queue action that the engine would refuse. MP4 and WebM keep Aède's classification because libraries also store audio in them. Labels, dates and sizes follow the interface language.

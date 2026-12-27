@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js";
 import { dvdRequest, isNative } from "../platform/desktop";
 import type { AccountSession } from "../library/server";
+import { locale, t } from "../i18n";
 import type { SourceId } from "../library/sources";
 import {
   dvdSources,
@@ -59,7 +60,7 @@ export function createDvdPlayback(options: {
       source = options.source(),
       generation = epoch;
     if (!owner || !options.allowed())
-      throw Error("La lecture DVD est indisponible pour ce compte.");
+      throw Error(t("La lecture DVD est indisponible pour ce compte."));
     return {
       owner,
       source,
@@ -148,7 +149,7 @@ export function createDvdPlayback(options: {
         return;
       }
       const next = dvdSelection(raw);
-      if (!next) throw Error("Le lecteur DVD n’a pas confirmé la lecture.");
+      if (!next) throw Error(t("Le lecteur DVD n’a pas confirmé la lecture."));
       held = ticket;
       setSelection(next);
       setForeground(true);
@@ -166,12 +167,13 @@ export function createDvdPlayback(options: {
     setOpening(kind);
     return run(async () => {
       if (!isNative() && !options.call)
-        throw Error("La lecture DVD nécessite l’application desktop.");
+        throw Error(t("La lecture DVD nécessite l’application desktop."));
       const ticket = capture(),
         attempt = ++starts;
       const raw = (await call(ticket.source, ticket.owner, {
         kind: "select",
         source_kind: kind,
+        language: locale(),
       })) as { token?: unknown } | null;
       if (!raw || typeof raw.token !== "string") return;
       if (!ticket.current() || starts !== attempt) {
@@ -190,7 +192,7 @@ export function createDvdPlayback(options: {
   const choose = (id: string) =>
     run(async () => {
       const row = sources().find((row) => row.id === id);
-      if (!row) throw Error("La sélection DVD a changé.");
+      if (!row) throw Error(t("La sélection DVD a changé."));
       const ticket = capture(),
         attempt = ++starts;
       const previous = selection();
