@@ -1458,3 +1458,30 @@ export const audioChainBenchmark = (
     request,
     cancel,
   });
+
+/** AI connection metadata with a write-only provider key. */
+export interface AssistantDraft {
+  mode: "local" | "cloud";
+  endpoint: string;
+  model: string;
+  key?: string;
+}
+export interface AssistantConfiguration extends Omit<AssistantDraft, "key"> {
+  hasKey: boolean;
+}
+export type AssistantTask =
+  | { kind: "collection"; description: string }
+  | { kind: "tags"; name: string; fields: Record<string, string[]> };
+
+/** Read redacted device configuration or explicitly publish a change. */
+export const assistantConfiguration = (draft?: AssistantDraft, remove = false) =>
+  nativeCall<AssistantConfiguration | null>("assistant_config", { draft, remove });
+/** Send a harmless model probe on explicit user action. */
+export const testAssistant = (draft: AssistantDraft) =>
+  nativeCall<void>("assistant_test", { draft });
+/** Send only the selected task payload under the captured Aède session. */
+export const suggestWithAssistant = (
+  task: AssistantTask,
+  source: SourceId,
+  owner: import("../library/server").AccountSession,
+) => nativeCall<string>("assistant_suggest", { task, source, session: owner.nativeSession });

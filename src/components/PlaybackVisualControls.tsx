@@ -38,7 +38,7 @@ export function PlaybackVisualControls(props: {
         each={[
           { id: "dsp" as const, icon: "dsp", label: t("Réglages DSP") },
           { id: "cover" as const, icon: "disc", label: t("Pochette et détails de lecture") },
-          { id: "floating" as const, icon: "sparkles", label: t("Paroles flottantes") },
+          { id: "floating" as const, icon: "lyrics-floating", label: t("Paroles flottantes") },
           { id: "sphere" as const, icon: "globe", label: t("Sphère") },
           { id: "waves" as const, icon: "wave", label: t("Vagues") },
           { id: "landscape" as const, icon: "landscape", label: t("Relief") },

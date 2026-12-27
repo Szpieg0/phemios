@@ -17,6 +17,7 @@ import { SettingsTags } from "./SettingsTags";
 import { createEffect, onCleanup, untrack, createSignal, Show } from "solid-js";
 import { SettingsLibraries } from "./SettingsLibraries";
 import { SettingsAccounts } from "./SettingsAccounts";
+import { SettingsAssistant } from "./SettingsAssistant";
 import { SettingsServices } from "./SettingsServices";
 import { SettingsAppearance } from "./SettingsAppearance";
 import { SettingsTabs } from "../components/SettingsTabs";
@@ -30,6 +31,7 @@ export function SettingsPage(props: {
   const tabs = [
     { icon: "library", id: "libraries", label: "Bibliothèques" },
     { icon: "globe", id: "services", label: "Sources externes" },
+    { icon: "sparkles", id: "ai", label: "IA" },
     { icon: "users", id: "accounts", label: "Comptes" },
     { icon: "lock", id: "parental", label: "Contrôle parental" },
     { icon: "terminal", id: "aede", label: "Aède" },
@@ -71,6 +73,9 @@ export function SettingsPage(props: {
         </Show>
         <Show when={tab() === "services"}>
           <SettingsServices />
+        </Show>
+        <Show when={tab() === "ai"}>
+          <SettingsAssistant />
         </Show>
         <Show when={tab() === "aede"}>
           <SettingsAede />

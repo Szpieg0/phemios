@@ -1068,3 +1068,43 @@
   width: 100%;
   max-width: 100%;
 }
+
+.assistant-uses {
+  max-inline-size: 650px;
+  margin-block-end: 20px;
+}
+.assistant-uses ul {
+  padding-inline-start: 1.25em;
+}
+.assistant-uses li + li {
+  margin-block-start: var(--compact-control-gap);
+}
+.assistant-settings .assistant-provider {
+  display: grid;
+  gap: var(--control-gap);
+}
+.assistant-settings form > label {
+  margin-block: 0;
+}
+.assistant-proposal {
+  display: grid;
+  gap: var(--control-gap);
+  min-inline-size: 0;
+}
+.assistant-proposal[open] > summary {
+  margin-block-end: var(--control-gap);
+}
+.assistant-proposal > :is(label, small) {
+  display: block;
+}
+.assistant-proposal > :is(label, small, button) {
+  margin-block: var(--compact-control-gap);
+}
+.assistant-proposal input {
+  display: block;
+  inline-size: 100%;
+}
+.assistant-proposal dd {
+  margin-inline-start: 0;
+  overflow-wrap: anywhere;
+}

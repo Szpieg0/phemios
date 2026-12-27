@@ -12,6 +12,7 @@ mod album_video;
 mod analysis_import;
 mod articles;
 mod artist_pdf;
+mod assistant;
 mod awake;
 mod calendar;
 mod cd;
@@ -323,6 +324,9 @@ pub fn run() -> Result<(), tauri::Error> {
             cd::cd_eject,
             server_profile::aede_import_profile,
             concerts::concerts_config,
+            assistant::assistant_config,
+            assistant::assistant_test,
+            assistant::assistant_suggest,
             concerts::ticketmaster_config,
             concerts::concerts_events,
             #[cfg(target_os = "macos")]

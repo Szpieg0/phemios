@@ -9,6 +9,8 @@ use std::{
 };
 #[path = "local_account.rs"]
 mod account;
+#[path = "local_ai.rs"]
+mod ai;
 #[path = "local_mounts.rs"]
 mod mounts;
 #[path = "local_tls.rs"]
@@ -69,6 +71,9 @@ impl Engine {
         ]
         .iter()
         .any(|key| value.get(key).is_some_and(|v| !v.is_null()))
+            || value["assistant"]["key"]
+                .as_str()
+                .is_some_and(|key| !key.is_empty())
             || value["keys"]
                 .as_object()
                 .is_some_and(|keys| !keys.is_empty())
