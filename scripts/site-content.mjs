@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir, cp } from "node:fs/promises";
 import path from "node:path";
+import { downloadButton } from "./site-downloads.mjs";
 
 export const escapeHtml = (value) =>
   String(value)
@@ -110,12 +111,23 @@ export function htmlPage(language, title, description, prefix, body, extra = "")
 }
 
 /** Pure static publication: source Markdown stays separate from application/technical outputs. */
-export async function generateSite(root, output) {
+export async function generateSite(root, output, release) {
   await mkdir(output, { recursive: true });
   await cp(path.join(root, "site"), output, {
     recursive: true,
     filter: (file) => !file.endsWith("README.md"),
   });
+  for (const [language, entry] of [
+    ["fr", "index.html"],
+    ["en", "en/index.html"],
+  ]) {
+    const home = path.join(output, entry);
+    const source = await readFile(home, "utf8");
+    await writeFile(
+      home,
+      source.replace("<!-- DOWNLOAD_BUTTON -->", downloadButton(language, release)),
+    );
+  }
   const pages = JSON.parse(await readFile(path.join(root, "docs/manual/manifest.json"), "utf8"));
   for (const language of ["fr", "en"]) {
     const folder = path.join(output, "docs", language);

@@ -49,3 +49,15 @@ User operations stay in this manual. Backend commands, server administration and
 `npm test` exercises both generated manual editions and renderer safety; `npm run site:check` additionally verifies the assembled real technical outputs. The complete `tools/check.sh` gate assembles the website after generating its technical documentation. Before release, check homepage/manual at desktop and narrow widths, chapter search, language continuity, keyboard focus and a bundled Storybook story. The site's generated output belongs in `dist-site/` and is ignored by Git.
 
 The homepage links to the verified [GitHub releases page](https://github.com/craft-and-code/phemios/releases) for published installers. Release publication remains a separate user-authorized step; the desktop build never deploys the website.
+
+## Direct installer links
+
+The Pages workflow reads the latest stable release of this repository and passes
+the metadata to the static publisher. The site does not contact the GitHub API
+from the visitor's browser. The main button uses the detected desktop platform
+when that installer is published. The chevron also works with the keyboard and
+keeps GitHub Releases available if the browser or a package cannot be matched.
+A release publication queues the usual Pages build from the default branch.
+
+The browser controls are a source snapshot of [FlacCompagnon 8746a7c3](https://github.com/craft-and-code/FlacCompagnon/commit/8746a7c38d25357485507fd4b5c4479ff2f69d99).
+The Apple and Linux pictograms come from [Simple Icons](https://github.com/simple-icons/simple-icons/tree/bdb4f106a53f2468024038146b41b590200caa87/icons), a CC0 project.

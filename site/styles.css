@@ -150,6 +150,19 @@ h1 span {
 .secondary:hover {
   border-color: var(--accent);
 }
+.download-control {
+  --download-panel: var(--surface);
+  --download-text: var(--text);
+  --download-muted: var(--muted);
+  --download-accent: var(--accent);
+  --download-border: var(--border);
+  --download-shadow: var(--bg);
+  --download-radius: 8px;
+  scroll-margin-block-start: 1rem;
+}
+.download-main::after {
+  display: none;
+}
 .hero-note {
   display: flex;
   gap: 10px;

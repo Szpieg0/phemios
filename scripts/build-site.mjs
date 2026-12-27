@@ -1,4 +1,4 @@
-import { cp, rm, access } from "node:fs/promises";
+import { cp, rm, access, readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { generateSite } from "./site-content.mjs";
@@ -38,7 +38,9 @@ const copies = [
 ];
 for (const [source] of copies) await access(source);
 await rm(output, { recursive: true, force: true });
-await generateSite(root, output);
+const releaseFile = process.env.PHEMIOS_SITE_RELEASE;
+const release = releaseFile ? JSON.parse(await readFile(releaseFile, "utf8")) : undefined;
+await generateSite(root, output, release);
 for (const [source, destination] of copies)
   await cp(source, path.join(output, destination), { recursive: true });
 await checkSite(output);

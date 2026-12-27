@@ -5,18 +5,40 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { generateSite, renderMarkdown } from "../scripts/site-content.mjs";
 import { checkSite } from "../scripts/check-site.mjs";
+import { downloadButton } from "../scripts/site-downloads.mjs";
 const root = path.resolve(import.meta.dirname, "..");
+const published = {
+  tag_name: "v1.2.3",
+  draft: false,
+  prerelease: false,
+  assets: [
+    { name: "phemios-App-1.2.3-macOS-AppleSilicon.dmg", state: "uploaded" },
+    { name: "phemios-App-1.2.3-Windows-x64.msi", state: "uploaded" },
+    { name: "phemios-App-1.2.3-Linux-x86_64.AppImage", state: "new" },
+  ],
+};
+
 for (const language of ["fr", "en"]) {
   test(`website ${language}: the complete manual has valid navigation, assets and explicit ecosystem links`, async () => {
     const out = await mkdtemp(path.join(tmpdir(), "phemios-site-"));
     try {
-      const pages = await generateSite(root, out);
+      const pages = await generateSite(root, out, published);
       await checkSite(out, { technical: false });
       const home = await readFile(
         path.join(out, language === "fr" ? "index.html" : "en/index.html"),
         "utf8",
       );
       assert.match(home, new RegExp(`<html lang="${language}"`));
+      assert.match(
+        home,
+        /\/releases\/download\/v1\.2\.3\/phemios-App-1\.2\.3-macOS-AppleSilicon\.dmg/,
+      );
+      assert.match(home, /data-installer="windows"/);
+      assert.doesNotMatch(home, /data-installer="linux"|<!-- DOWNLOAD_BUTTON -->/);
+      assert.match(
+        home,
+        /class="primary download-main" href="https:\/\/github\.com\/craft-and-code\/phemios\/releases\/latest"/,
+      );
       assert.doesNotMatch(home, /href="[^" ]*demo\//);
       assert.match(home, /href="https:\/\/craft-and-code\.github\.io\/aede\/"/);
       assert.match(home, /href="https:\/\/craft-and-code\.github\.io\/FlacCompagnon\/"/);
@@ -69,6 +91,18 @@ for (const language of ["fr", "en"]) {
     }
   });
 }
+test("unpublished or malformed releases only offer GitHub fallback links", () => {
+  for (const release of [
+    undefined,
+    { ...published, draft: true },
+    { ...published, prerelease: true },
+    { ...published, tag_name: "v1/unsafe" },
+  ]) {
+    const button = downloadButton("en", release);
+    assert.doesNotMatch(button, /data-installer|\/releases\/download\//);
+    assert.match(button, /Choose an operating system/);
+  }
+});
 test("manual rendering keeps literal text and code, rewrites chapter links and refuses executable links", () => {
   const result = renderMarkdown(
     "# Title\n\n## Same title\n\n<script>alert(1)</script> [Next](playback.md) **Read**\n\n## Same title\n\n```\n<a>\n```",

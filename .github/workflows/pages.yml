@@ -2,6 +2,8 @@ name: GitHub Pages
 on:
   push:
     branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,8 +11,21 @@ concurrency:
   group: github-pages
   cancel-in-progress: false
 jobs:
+  refresh-after-release:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-22.04
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      # Re-run the normal deployment from the default branch, not the tagged source.
+      - name: Refresh installer links on the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref "$DEFAULT_BRANCH"
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'release'
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     permissions:
@@ -50,7 +65,15 @@ jobs:
       - name: Build website, manual and technical documentation
         env:
           AEDE_AUDIO_RELEASE: ${{ steps.audio.outputs.release }}
-        run: npm run site:build
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release_json="$RUNNER_TEMP/desktop-release.json"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$release_json"; then
+            export PHEMIOS_SITE_RELEASE="$release_json"
+          else
+            echo "::warning::Could not resolve the latest stable release. Download links will open GitHub Releases."
+          fi
+          npm run site:build
       - name: Check the assembled website
         run: npm run site:check
       - name: Upload the checked website
@@ -58,7 +81,7 @@ jobs:
         with:
           path: dist-site
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'release'
     needs: build
     runs-on: ubuntu-22.04
     timeout-minutes: 15
