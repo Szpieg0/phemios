@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir, cp } from "node:fs/promises";
 import path from "node:path";
-import { downloadButton } from "./site-downloads.mjs";
+import { downloadButton, releaseBadge } from "./site-downloads.mjs";
 
 export const escapeHtml = (value) =>
   String(value)
@@ -117,6 +117,7 @@ export async function generateSite(root, output, release) {
     recursive: true,
     filter: (file) => !file.endsWith("README.md"),
   });
+  await writeFile(path.join(output, "assets/release-badge.svg"), releaseBadge(release));
   for (const [language, entry] of [
     ["fr", "index.html"],
     ["en", "en/index.html"],

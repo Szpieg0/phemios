@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { generateSite, renderMarkdown } from "../scripts/site-content.mjs";
 import { checkSite } from "../scripts/check-site.mjs";
-import { downloadButton } from "../scripts/site-downloads.mjs";
+import { downloadButton, releaseBadge } from "../scripts/site-downloads.mjs";
 const root = path.resolve(import.meta.dirname, "..");
 const published = {
   tag_name: "v1.2.3",
@@ -24,6 +24,8 @@ for (const language of ["fr", "en"]) {
     try {
       const pages = await generateSite(root, out, published);
       await checkSite(out, { technical: false });
+      const badge = await readFile(path.join(out, "assets/release-badge.svg"), "utf8");
+      assert.ok(badge.includes(">download: v1.2.3</title>"));
       const home = await readFile(
         path.join(out, language === "fr" ? "index.html" : "en/index.html"),
         "utf8",
@@ -101,6 +103,7 @@ test("unpublished or malformed releases only offer GitHub fallback links", () =>
     const button = downloadButton("en", release);
     assert.doesNotMatch(button, /data-installer|\/releases\/download\//);
     assert.match(button, /Choose an operating system/);
+    assert.ok(releaseBadge(release).includes(">download: latest release</title>"));
   }
 });
 test("manual rendering keeps literal text and code, rewrites chapter links and refuses executable links", () => {

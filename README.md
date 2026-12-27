@@ -6,7 +6,7 @@
 
 [![Release](https://github.com/craft-and-code/phemios/actions/workflows/release.yml/badge.svg)](https://github.com/craft-and-code/phemios/actions/workflows/release.yml) [![GitHub Pages](https://github.com/craft-and-code/phemios/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/craft-and-code/phemios/actions/workflows/pages.yml)
 
-[![Site: GitHub Pages](https://img.shields.io/badge/site-GitHub%20Pages-4b82f0?logo=github&logoColor=white)](https://craft-and-code.github.io/phemios/) [![Docs: Manual](https://img.shields.io/badge/docs-manual-7b4ff0?logo=github&logoColor=white)](https://craft-and-code.github.io/phemios/docs/en/) [![Latest release](https://img.shields.io/github/v/release/craft-and-code/phemios?label=download&color=3ecf8e&logo=github)](https://github.com/craft-and-code/phemios/releases/latest) [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-orange)](LICENSE)
+[![Site: GitHub Pages](https://img.shields.io/badge/site-GitHub%20Pages-4b82f0?logo=github&logoColor=white)](https://craft-and-code.github.io/phemios/) [![Docs: Manual](https://img.shields.io/badge/docs-manual-7b4ff0?logo=github&logoColor=white)](https://craft-and-code.github.io/phemios/docs/en/) [![Latest release](https://craft-and-code.github.io/phemios/assets/release-badge.svg)](https://github.com/craft-and-code/phemios/releases/latest) [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-orange)](LICENSE)
 
 Phémios is the local-first desktop client for Aède, built with SolidJS, TypeScript and Tauri 2. It presents Aède's graph and capabilities without duplicating the engine or changing source music files.
 
