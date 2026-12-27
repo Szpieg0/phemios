@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { createSavedSettings } from "./saved-settings";
 import {
   activateInterfaceProfile,
@@ -3803,7 +3804,7 @@ it("starts a clicked occurrence inside a narrowed disc and refuses a missing sta
     vi.mocked(playbackStart).mockClear();
     await expect(
       player.readSelection(async () => value, "server", "track:missing"),
-    ).rejects.toThrow(/piste/);
+    ).rejects.toThrow(t("La piste demandée n’est plus dans cette sélection."));
     expect(playbackStart).not.toHaveBeenCalled();
     dispose();
   });

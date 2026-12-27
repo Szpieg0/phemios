@@ -3,11 +3,11 @@ import { interfacePreferences } from "../library/account-preferences";
 import { Feedback } from "../components/Feedback";
 import { ChoiceSelect } from "../components/ChoiceSelect";
 import { createSignal, onMount, onCleanup } from "solid-js";
-import { t } from "../i18n";
+import { locale, t } from "../i18n";
 import { readPreferences, applyPreferences } from "../library/preferences";
 import { announceSetting } from "../library/saved-settings";
 export function SettingsLanguage() {
-  const [language, setLanguage] = createSignal("fr"),
+  const [language, setLanguage] = createSignal(locale()),
     [error, setError] = createSignal("");
   onMount(() => {
     try {

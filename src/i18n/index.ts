@@ -1,13 +1,14 @@
 import { createSignal } from "solid-js";
 import english from "./en.json";
-export type Language = "fr" | "en";
+import { applyDocumentLanguage, type Language } from "./startup-language";
+export type { Language } from "./startup-language";
 const [language, setLanguage] = createSignal<Language>("fr");
 /** Current presentation language; account and catalog identities remain untouched. */
 export const locale = language;
 /** Apply only supported locales; no reload or playback interruption is needed. */
 export function changeLanguage(value: Language) {
   setLanguage(value);
-  if (typeof document !== "undefined") document.documentElement.lang = value;
+  applyDocumentLanguage(value);
 }
 const dictionary: Readonly<Record<string, string>> = english;
 const originals = new Map(Object.entries(dictionary).map(([fr, en]) => [en, fr]));

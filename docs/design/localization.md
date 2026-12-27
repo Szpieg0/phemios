@@ -1,6 +1,6 @@
 # Presentation languages
 
-Phémios supports French and English without an additional runtime dependency. The Settings → Appearance language preference is validated together with the three device-local colours, persisted in `phemios.appearance`, and applied at startup and live. A language change neither reloads the WebView nor reconnects accounts or restarts playback.
+Phémios supports French and English without an additional runtime dependency. A profile without a saved choice uses French for a French system/WebView language and English otherwise. A saved language from Settings → Language & region takes precedence when its profile loads. The startup screen follows the system initially and the applied choice when available. Startup errors use the language already applied to the document. The language is validated and persisted with the interface colours in `phemios.appearance`. A language change neither reloads the WebView nor reconnects accounts or restarts playback.
 
 `src/i18n/index.ts` exposes the reactive locale, exact message lookup and numbered parameter substitution. French messages are the source keys; `en.json` contains English presentation messages, including known native errors. Unknown external service errors remain verbatim rather than being guessed. Parameter replacement runs once, preserving inserted titles, paths and notes, even when they contain placeholder-like text. Static presentation descriptors are translated again at rendering so existing navigation and toolbar owners update live.
 

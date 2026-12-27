@@ -96,7 +96,7 @@ export function renderMarkdown(source) {
 
 export function siteHeader(language, prefix, manual = false, slug = "index", section = "manual") {
   const local = manual || section === "mcp";
-  const home = prefix + (language === "en" ? "en/" : "");
+  const home = prefix + (language === "en" ? "en/" : "index.html?lang=fr");
   const guide = manual ? "index.html" : prefix + `docs/${language}/index.html`;
   const counterpart = local
     ? `../${language === "fr" ? "en" : "fr"}/${slug}.html`

@@ -23,7 +23,7 @@ let values: Map<string, string>;
 beforeEach(() => {
   vi.resetAllMocks();
   values = new Map();
-  vi.stubGlobal("window", new EventTarget());
+  vi.stubGlobal("window", Object.assign(new EventTarget(), { navigator: { language: "fr-FR" } }));
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => values.set(key, value),
@@ -340,10 +340,16 @@ it("does not expose Alice's interface profile to logout or Bob's partial prefere
     await settle();
     expect(readPreferences(interfacePreferences).background).toBe("#222222");
     setSession(undefined);
-    expect(readPreferences(interfacePreferences)).toEqual(defaultPreferences);
+    expect(readPreferences(interfacePreferences)).toEqual({
+      ...defaultPreferences,
+      language: "fr",
+    });
     setSession(account("bob"));
     await settle();
-    expect(readPreferences(interfacePreferences)).toEqual(defaultPreferences);
+    expect(readPreferences(interfacePreferences)).toEqual({
+      ...defaultPreferences,
+      language: "fr",
+    });
     const bob = { ...readPreferences(interfacePreferences), language: "en" as const };
     interfacePreferences.setItem("phemios.appearance", JSON.stringify(bob));
     announceSetting("phemios.appearance", JSON.stringify(bob));
