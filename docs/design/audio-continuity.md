@@ -161,3 +161,7 @@ On macOS, the physical Play key can resume a restored queue before the first pla
 PCM source/output DSP and retained queues use float64 samples. Transport accounting remains in complete frames rather than scalar bytes; native `f64le` uses eight bytes per channel sample. Consumption, seek, crossfade acknowledgements, pause and natural completion retain the existing output-clock contracts. Original integer and DoP routes keep their word widths.
 
 Mode changes that retire a native actor reuse the same acknowledged Stop cursor as the Stop control. Entering integer PCM or DoP does not start a new visit. Returning to either PCM effects policy retains the occurrence, committed position, shuffle order and repeat setting; Play resumes that prepared cursor through the existing resume capability. Repeated idle mode choices must not replace that cursor with an empty or older native snapshot. Failed retirement does not publish another policy, and an account/source reset retires pending cursor publication.
+
+## Timeline before the waveform
+
+The player shows a plain timeline until the envelope is decoded, and keeps it when the envelope is unavailable. It follows the playback clock and accepts seeks without waiting for the waveform.

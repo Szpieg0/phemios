@@ -46,6 +46,8 @@ export function WaveformSeekView(props: {
       props.onClearPreview();
     },
   });
+  // The timeline stays readable and seekable while the envelope is decoded, or if it never arrives.
+  const pending = () => !props.path && !!waveformReference(props.state);
   const progress = () => Math.max(0, Math.min(100, (props.position / (props.duration || 1)) * 100));
   return (
     <div
@@ -53,6 +55,7 @@ export function WaveformSeekView(props: {
       classList={{
         "waveform-idle": props.state.status === "idle",
         "waveform-playing": props.state.status === "playing",
+        "waveform-pending": pending(),
       }}
       aria-busy={props.loading}
       title={props.title}
@@ -76,6 +79,9 @@ export function WaveformSeekView(props: {
         aria-hidden="true"
         style={{ "clip-path": `inset(0 ${100 - progress()}% 0 0)` }}
       >
+        <Show when={pending()}>
+          <line x1="0" x2="1000" y1="20" y2="20" class="waveform-played waveform-played-line" />
+        </Show>
         <path class="waveform-played" d={props.path} />
       </svg>
       <svg

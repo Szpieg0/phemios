@@ -176,3 +176,47 @@ export const PlaybackColour: Story = {
     canvasElement.dataset.waveformColourChecked = "passed";
   },
 };
+
+/** A slow or missing envelope keeps a visible timeline that already follows playback and accepts seeks. */
+export const PendingEnvelope: Story = {
+  render: (args) => {
+    const [path, setPath] = createSignal(""),
+      [loading, setLoading] = createSignal(true);
+    return (
+      <>
+        <WaveformSeekView
+          {...args}
+          state={{ ...args.state, status: "playing" }}
+          path={path()}
+          loading={loading()}
+        />
+        <div class="component-controls">
+          <button
+            onClick={() => {
+              setPath(args.path);
+              setLoading(false);
+            }}
+          >
+            Terminer le chargement
+          </button>
+        </div>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement),
+      view = canvasElement.querySelector(".waveform-seek")!,
+      baseline = canvasElement.querySelector(".waveform-baseline")!,
+      height = view.getBoundingClientRect().height;
+    const played = () => canvasElement.querySelector(".waveform-played-line");
+    expect(view).toHaveAttribute("aria-busy", "true");
+    expect(getComputedStyle(baseline).strokeWidth).toBe("3px");
+    expect(getComputedStyle(played()!).stroke).not.toBe(getComputedStyle(baseline).stroke);
+    expect(c.getByRole("slider")).toBeEnabled();
+    await userEvent.click(c.getByRole("button", { name: "Terminer le chargement" }));
+    expect(played()).toBeNull();
+    expect(getComputedStyle(baseline).strokeWidth).toBe("1px");
+    expect(view.getBoundingClientRect().height).toBe(height);
+    canvasElement.dataset.waveformPendingChecked = "passed";
+  },
+};
