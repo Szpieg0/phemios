@@ -51,7 +51,11 @@ export function albumFromDetail(raw: unknown, reference: string) {
     artist: row.album_artist,
     tags: [],
     track_count: tracks.length,
-    cover: typeof row.cover_path === "string",
+    // Older engines only describe an image beside the music.
+    cover:
+      typeof row.cover_available === "boolean"
+        ? row.cover_available
+        : typeof row.cover_path === "string",
   });
 }
 type AlbumAdmission = { owner: AccountSession; current: () => boolean };
