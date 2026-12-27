@@ -161,7 +161,7 @@
 .flac-analysis-report .far-disclosure {
   margin-top: 9px;
 }
-.flac-analysis-report summary {
+.flac-analysis-report .far-disclosure > summary {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -171,10 +171,10 @@
   font-size: 13px;
   min-height: 24px;
 }
-.flac-analysis-report summary::-webkit-details-marker {
+.flac-analysis-report .far-disclosure > summary::-webkit-details-marker {
   display: none;
 }
-.flac-analysis-report summary > svg {
+.flac-analysis-report .far-disclosure > summary > svg {
   width: 14px;
   height: 14px;
   flex-basis: 14px;
@@ -182,7 +182,7 @@
   transition: transform 0.12s;
   transform: rotate(-90deg);
 }
-.flac-analysis-report details[open] > summary > svg {
+.flac-analysis-report .far-disclosure[open] > summary > svg {
   transform: rotate(0);
 }
 .flac-analysis-report .far-disclosure p {
@@ -363,6 +363,13 @@
 .flac-analysis-report .far-events g {
   cursor: pointer;
 }
+.flac-analysis-report .far-events g[aria-disabled="true"] {
+  cursor: progress;
+}
+.flac-analysis-report .far-events g:focus-visible {
+  outline: 2px solid var(--far-accent);
+  outline-offset: -2px;
+}
 .flac-analysis-report .far-events g[aria-pressed="true"] rect:not(.far-event-hit) {
   fill: var(--far-accent);
 }
@@ -380,16 +387,16 @@
   color: var(--far-muted);
   font-size: 12px;
 }
-.flac-analysis-report dl {
+.flac-analysis-report dl:not(.inspect-metrics, .inspect-metrics *) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px 16px;
   font-size: 13px;
 }
-.flac-analysis-report dt {
+.flac-analysis-report dt:not(.inspect-metrics, .inspect-metrics *) {
   color: var(--far-muted);
 }
-.flac-analysis-report dd {
+.flac-analysis-report dd:not(.inspect-metrics, .inspect-metrics *) {
   margin: 0;
   text-align: right;
   min-width: 0;
@@ -480,7 +487,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flac-analysis-report summary > svg,
+  .flac-analysis-report .far-disclosure > summary > svg,
   .flac-analysis-report .far-expansion > svg {
     transition: none;
   }

@@ -26,6 +26,9 @@ function flag(value: unknown) {
 }
 function detectionReading(row: AnalysisRecord, data: AnalysisRecord, detection: AnalysisRecord) {
   const legacy = data.analyses_run == null ? row : {};
+  const summary = text(detection.summary ?? legacy.summary);
+  const silence = summary === "Digital silence";
+  const lossy = flag(detection.lossy) === true;
   const definitions = [
     {
       key: "upscaling",
@@ -42,8 +45,11 @@ function detectionReading(row: AnalysisRecord, data: AnalysisRecord, detection: 
     },
   ] as const;
   const checks = definitions.map((check) => {
+    if (silence || lossy || summary === "Not analyzed") return { ...check, value: undefined };
     const reported = detection[check.key];
     const value = reported ?? legacy[check.key];
+    if (check.key === "transcoding" && value === false && data.lattice_score === null)
+      return { ...check, value: undefined };
     if (check.key === "transcoding" && typeof value === "string") {
       if (value === "detected" || value === "suspected") return { ...check, value: true };
       if (value === "none") return { ...check, value: false };
@@ -54,10 +60,17 @@ function detectionReading(row: AnalysisRecord, data: AnalysisRecord, detection: 
   const labels: string[] = checks
     .filter((check) => check.value === true)
     .map((check) => check.label);
-  const summary = text(detection.summary ?? legacy.summary);
   if (!labels.length)
     labels.push(
-      summary === "Clean" ? "Clean" : summary === "Flagged" ? "Indices détectés" : "Non analysé",
+      silence
+        ? "Silence numérique"
+        : lossy
+          ? "Avec perte"
+          : summary === "Clean"
+            ? "Clean"
+            : summary === "Flagged"
+              ? "Indices détectés"
+              : "Non analysé",
     );
   return { checks, labels };
 }
@@ -102,6 +115,17 @@ export function analysisModel(value: unknown) {
     if (value != null && (typeof value !== "string" || value.length > limit))
       throw new Error("Données FlacCompagnon invalides.");
   }
+  for (const key of ["rms_dbfs", "crest_factor_db"]) measured(data[key], -Infinity, Infinity);
+  measured(data.samples_per_channel);
+  measured(data.spectral_rolloff_85_hz);
+  const range = optionalRecord(data.pcm_range);
+  for (const key of ["min", "max"]) measured(range[key], -Infinity, Infinity);
+  const estimate = optionalRecord(data.bitrate_estimate);
+  measured(estimate.kbps);
+  measured(estimate.lowpass_hz);
+  const noise = optionalRecord(data.noise_floor);
+  measured(noise.eligible_windows);
+  measured(noise.estimate_dbfs, -Infinity, Infinity);
   const graph = analysisMeasurements({ ...row, source: "flaccompagnon", source_data: data });
   const detection = optionalRecord(data.detections),
     clipping = optionalRecord(data.clipping);
@@ -157,7 +181,8 @@ export function analysisModel(value: unknown) {
     labels,
     md5State,
     md5Detail: text(md5.detail),
-    applicableMd5: !format || format.toUpperCase() === "FLAC",
+    applicableMd5:
+      !format || format.toUpperCase() === "FLAC" || text(data.codec).toUpperCase() === "FLAC",
     extension: filename.match(/\.([^./\\]+)$/)?.[1]?.toLowerCase(),
     extensionMismatch: format ? flag(data.ext_mismatch) : undefined,
     rate: measured(data.sample_rate) || undefined,
@@ -168,7 +193,10 @@ export function analysisModel(value: unknown) {
     correlation: measured(data.phase_correlation, -1, 1),
     balance: measured(optionalRecord(data.stereo_balance).right_minus_left_db, -Infinity, Infinity),
     cutoff: measured(data.cutoff_hz),
-    clipped: flag(clipping.clipped ?? (data.analyses_run == null ? row.clipped : undefined)),
+    clipped: flag(
+      clipping.clipped ??
+        (data.analyses_run == null && data.clipping == null ? row.clipped : undefined),
+    ),
     clippedSamples: measured(clipping.clipped_samples),
     clipEvents: measured(clipping.clip_events),
     fileMd5: text(data.file_md5),

@@ -1,3 +1,4 @@
+import { FlacResults } from "../components/FlacResults";
 import { useViewSession } from "../navigation/ViewSession";
 import { createToolPreferences } from "../library/tool-preferences";
 import { AnalysisImport } from "../components/AnalysisImport";
@@ -357,6 +358,7 @@ export function AnalysisPage(props: { query: string }) {
       >
         {(files) => (
           <AnalysisDocument
+            results={FlacResults}
             files={files()}
             locale={locale()}
             translate={t}

@@ -28,7 +28,7 @@
     "site:check": "node scripts/check-site.mjs dist-site",
     "analysis:build": "vite build --config vite.analysis.config.ts",
     "audit:dependencies": "node scripts/vendor-audit.mjs",
-    "check:vendor": "node scripts/vendor-audit.mjs --verify-only",
+    "check:vendor": "node scripts/sync-analysis-results.mjs --check && node scripts/vendor-audit.mjs --verify-only",
     "mcp:types": "node scripts/application-control-types.mjs"
   },
   "dependencies": {

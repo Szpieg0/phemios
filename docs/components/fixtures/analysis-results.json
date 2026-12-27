@@ -1,0 +1,265 @@
+{
+  "format": "flaccompagnon-report",
+  "report": {
+    "files": [
+      {
+        "aede_result_at_ns": "1234567",
+        "badge": null,
+        "band_edge": {
+          "drop_db": 0.71276855,
+          "hz": 9351.5625
+        },
+        "bit_depth_evidence": {
+          "method": "Stored",
+          "stored_bits": 16
+        },
+        "bit_depth_revision": 2,
+        "bitrate_estimate": {
+          "basis": "consistent",
+          "kbps": 119
+        },
+        "bitrate_kbps": 119,
+        "channels": 2,
+        "clipping": {
+          "clip_events": 0,
+          "clipped": false,
+          "clipped_samples": 0,
+          "peak": 0.7019043,
+          "peak_dbfs": -3.074442,
+          "true_peak": 0.7019043,
+          "true_peak_dbtp": -3.074442
+        },
+        "codec": null,
+        "crest_factor_db": 20.70929,
+        "cutoff_hz": 9351.5625,
+        "cutoff_ratio": 0.389648438,
+        "dc_offset": {
+          "channel_means": [1.059e-6, 4.566e-6],
+          "max_abs": 4.566e-6
+        },
+        "declared_bits": 16,
+        "decoder_provenance": "wavpack-float-v2-alac-order-v2",
+        "detections": {
+          "detail": "Clean — no anomaly detected by the completed checks; measured bandwidth to ~9.4 kHz. No significant codec lattice evidence (score 0.1477).",
+          "summary": "Clean",
+          "transcoding": false,
+          "upsampling": false,
+          "upscaling": false
+        },
+        "discontinuities": {
+          "clicks": {
+            "count": 1,
+            "events": [
+              {
+                "channel": 1,
+                "duration_secs": 2.0833e-5,
+                "start_secs": 3.25
+              }
+            ]
+          },
+          "dropouts": {
+            "count": 1,
+            "events": [
+              {
+                "channel": 2,
+                "duration_secs": 0.03,
+                "start_secs": 6.55
+              }
+            ]
+          }
+        },
+        "dr_db": 20.702032,
+        "duration_secs": 12,
+        "error": null,
+        "ext_mismatch": false,
+        "fake_stereo": false,
+        "file_crc32": "eb494d33",
+        "file_md5": "d867809159700e766ee3c37c5b4262ad",
+        "file_name": "Complet.flac",
+        "flac_md5": {
+          "state": "Match"
+        },
+        "format": "FLAC",
+        "high_frequency_stereo": null,
+        "integrated_lufs": -21.537266,
+        "lattice_score": 0.14772727,
+        "local_phase": {
+          "analyzed_windows": 69,
+          "bands": [
+            {
+              "high_hz": 200,
+              "low_hz": 20,
+              "summary": null
+            },
+            {
+              "high_hz": 2000,
+              "low_hz": 200,
+              "summary": {
+                "correlation": 0.99912345,
+                "eligible_windows": 69,
+                "minimum_correlation": 0.9636521,
+                "minimum_start_secs": 6.314666667,
+                "opposed_fraction": 0
+              }
+            },
+            {
+              "high_hz": 6000,
+              "low_hz": 2000,
+              "summary": null
+            },
+            {
+              "high_hz": 20000,
+              "low_hz": 6000,
+              "summary": null
+            }
+          ],
+          "broadband": {
+            "correlation": 0.99903494,
+            "eligible_windows": 69,
+            "minimum_correlation": 0.9632418,
+            "minimum_start_secs": 6.314666667,
+            "opposed_fraction": 0
+          },
+          "hop_secs": 0.170666667,
+          "window_secs": 0.341333333
+        },
+        "loudness_peaks": {
+          "momentary": {
+            "lufs": -21.499655,
+            "start_secs": 2.851916667
+          },
+          "short_term": {
+            "lufs": -21.528847,
+            "start_secs": 0.250020833
+          }
+        },
+        "loudness_range_lu": 0.6255565,
+        "modified_subsec_nanos": 0,
+        "modified_unix": 1798376570,
+        "noise_floor": {
+          "complete_windows": 24,
+          "eligible_windows": 24,
+          "estimate_dbfs": null,
+          "median_dbfs": -23.778769,
+          "quiet_percentile_dbfs": -23.778769,
+          "window_secs": 0.5
+        },
+        "path": "/fictional/Complet.flac",
+        "pcm_range": {
+          "max": 0.7019043,
+          "min": -0.091552734
+        },
+        "phase_correlation": 0.9986718,
+        "phase_inverted": false,
+        "real_bit_depth": 16,
+        "rms_dbfs": -23.783731,
+        "sample_rate": 48000,
+        "samples_per_channel": 576000,
+        "signal_revision": 10,
+        "size_bytes": 186980,
+        "spectral_rolloff_85_hz": 322.265625,
+        "stereo_balance": {
+          "right_minus_left_db": -0.011745799,
+          "state": "Measured"
+        },
+        "stereo_mid_side_energy": {
+          "mid": 2408.5778930734377,
+          "side": 1.6016842953395098
+        },
+        "stereo_side_mid": {
+          "side_to_mid_db": -31.771837,
+          "state": "Measured"
+        }
+      },
+      {
+        "aede_result_at_ns": "1234567",
+        "analyses_run": ["loudness", "clicks", "dropouts"],
+        "badge": null,
+        "bit_depth_evidence": null,
+        "bitrate_kbps": 125,
+        "channels": 2,
+        "clipping": {
+          "clip_events": 0,
+          "clipped": false,
+          "clipped_samples": 0,
+          "peak": 0,
+          "peak_dbfs": null,
+          "true_peak": 0,
+          "true_peak_dbtp": null
+        },
+        "codec": null,
+        "cutoff_hz": null,
+        "cutoff_ratio": null,
+        "dc_offset": null,
+        "declared_bits": 16,
+        "decoder_provenance": "wavpack-float-v2-alac-order-v2",
+        "detections": {
+          "detail": "Authenticity analysis was not requested.",
+          "summary": "Not analyzed",
+          "transcoding": false,
+          "upsampling": false,
+          "upscaling": false
+        },
+        "discontinuities": {
+          "clicks": {
+            "count": 1,
+            "events": [
+              {
+                "channel": 1,
+                "duration_secs": 2.0833e-5,
+                "start_secs": 3.25
+              }
+            ]
+          },
+          "dropouts": {
+            "count": 1,
+            "events": [
+              {
+                "channel": 2,
+                "duration_secs": 0.03,
+                "start_secs": 6.55
+              }
+            ]
+          }
+        },
+        "dr_db": null,
+        "duration_secs": 12,
+        "error": null,
+        "ext_mismatch": false,
+        "fake_stereo": null,
+        "file_crc32": null,
+        "file_md5": null,
+        "file_name": "Partiel.flac",
+        "flac_md5": null,
+        "format": "FLAC",
+        "high_frequency_stereo": null,
+        "integrated_lufs": -21.537266,
+        "lattice_score": null,
+        "local_phase": null,
+        "loudness_peaks": {
+          "momentary": {
+            "lufs": -21.499655,
+            "start_secs": 2.851916667
+          },
+          "short_term": {
+            "lufs": -21.528847,
+            "start_secs": 0.250020833
+          }
+        },
+        "loudness_range_lu": 0.6255565,
+        "modified_subsec_nanos": 0,
+        "modified_unix": 1798376570,
+        "path": "/fictional/Partiel.flac",
+        "phase_correlation": null,
+        "phase_inverted": null,
+        "real_bit_depth": null,
+        "sample_rate": 48000,
+        "size_bytes": 186980,
+        "stereo_balance": null
+      }
+    ],
+    "has_flac": true,
+    "root": "/fictional"
+  },
+  "version": 1
+}

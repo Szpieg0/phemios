@@ -1,4 +1,4 @@
-import { EventTimeline } from "./EventTimeline";
+import { EventTimeline, type EventListening } from "./EventTimeline";
 import { MeasurementGauge } from "./MeasurementGauge";
 import { ReportDisclosure } from "./ReportDisclosure";
 import { For, Show } from "solid-js";
@@ -7,6 +7,7 @@ import { type ReportTranslate } from "./presentation";
 import { Icon } from "../components/Icon";
 /** Measured descriptors and retained positions; no synthetic waveform or inferred missing values. */
 export function AnalysisMeasures(props: {
+  listening?: EventListening | undefined;
   data: AnalysisModel;
   expanded: boolean;
   onExpandedChange: (open: boolean) => void;
@@ -118,6 +119,7 @@ export function AnalysisMeasures(props: {
         </div>
         <Show when={props.data.duration && props.data.events.length}>
           <EventTimeline
+            listening={props.listening}
             events={props.data.events}
             duration={props.data.duration ?? 0}
             locale={props.locale}

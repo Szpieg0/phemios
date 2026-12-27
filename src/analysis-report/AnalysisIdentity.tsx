@@ -91,7 +91,7 @@ export function AnalysisIdentity(props: {
       warn: props.data.inverted === true,
     },
     {
-      label: "Durée · taille · débit global",
+      label: "Durée · taille · débit",
       value: [
         props.data.duration === undefined
           ? props.tr("Non mesuré")
@@ -101,7 +101,9 @@ export function AnalysisIdentity(props: {
           : number(props.data.size / 1_000_000, "Mo"),
         number(props.data.bitrate, "kb/s"),
       ].join(" · "),
-      note: props.tr("Débit du fichier entier, conteneur compris."),
+      note: props.tr(
+        "Selon le format et la version du rapport, le débit peut inclure le conteneur et les métadonnées.",
+      ),
     },
   ];
   return (

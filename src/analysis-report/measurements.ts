@@ -133,7 +133,7 @@ export function analysisMeasurements(value: unknown) {
     clipped:
       typeof clipping.clipped === "boolean"
         ? clipping.clipped
-        : data.analyses_run == null && typeof row.clipped === "boolean"
+        : data.analyses_run == null && data.clipping == null && typeof row.clipped === "boolean"
           ? row.clipped
           : undefined,
   };

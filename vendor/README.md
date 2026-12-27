@@ -42,3 +42,9 @@ Git attributes preserve the exact LF/CRLF bytes of inventoried vendor source and
 ## CD reader musl request types
 
 Published cd-da-reader 1.0.0 is retained at its original version, MIT license and archive identity. Only two Linux ioctl request arguments change: their existing constant values are cast to the target libc signature's inferred request type. glibc uses an unsigned long request; musl uses an int. Both request numbers fit either representation. No new unsafe block, request number, buffer, device behavior or dependency version is introduced. The two-line local diff and exact original/current hashes are registered in manifest.json; this is a local portability correction, not an upstream fix claim. Windows/Linux GNU and both musl architectures require compilation checks; physical optical-drive acceptance remains separate.
+
+## FlacCompagnon analysis results
+
+Phémios uses [FlacCompagnon’s MIT-licensed Solid components](flaccompagnon-analysis/LICENSE) for the track summary, measurements, findings and missing check descriptions. The desktop injects them into the report reader through `FlacResults`. The standalone reader keeps its independent entry point, so the FlacCompagnon website can supply its own summary.
+
+To refresh the snapshot, review the canonical files in the adjacent `../FlacCompagnon` checkout, run `node scripts/sync-analysis-results.mjs --sync`, and review the resulting diff and SHA-256 manifest. Run `npm run check:vendor` and the Shared Results story in Data/AnalysisCharts. Builds and integrity checks use the recorded sources without a sibling UI checkout. Update the canonical component in FlacCompagnon before refreshing the snapshot.

@@ -168,3 +168,85 @@ it("admits authenticity badges only from current successful reports with detecti
     }).map((badge) => badge.label),
   ).toEqual(["Upsampled", "Transcoded"]);
 });
+
+it("masks new fields and flat fallbacks when only loudness and dropouts ran", () => {
+  const result = analysisModel({
+    ...file(),
+    analyses_run: ["loudness", "dropouts"],
+    integrated_lufs: -21.537266,
+    rms_dbfs: -22,
+    crest_factor_db: 8,
+    noise_floor: { estimate_dbfs: -82 },
+    pcm_range: { min: 0, max: 0 },
+    spectral_rolloff_85_hz: 6000,
+    stereo_side_mid: { state: "MidOnly" },
+    true_peak_dbtp: 0,
+    peak_dbfs: 0,
+    discontinuities: {
+      clicks: { count: 0, events: [] },
+      dropouts: { count: 1, events: [{ start_secs: 6.55, duration_secs: 0.03, channel: 2 }] },
+    },
+  });
+  expect(result.gauges.find((g) => g.unit === "LUFS")?.value).toBe(-21.537266);
+  expect(result.gauges.some((g) => ["dBTP", "dBFS"].includes(g.unit))).toBe(false);
+  for (const key of [
+    "rms_dbfs",
+    "crest_factor_db",
+    "noise_floor",
+    "pcm_range",
+    "spectral_rolloff_85_hz",
+    "stereo_side_mid",
+  ])
+    expect(result.data[key]).toBeNull();
+  expect(result.eventCount).toBeUndefined();
+  expect(result.events).toEqual([{ start: 6.55, duration: 0.03, channel: 2, kind: "Coupure" }]);
+});
+
+it("keeps unavailable detection results separate from negative findings", () => {
+  for (const [summary, lossy, label] of [
+    ["Not analyzed", false, "Non analysé"],
+    ["Digital silence", false, "Silence numérique"],
+    ["Not analyzed", true, "Avec perte"],
+  ] as const) {
+    const model = analysisModel({
+      ...file(),
+      detections: { summary, lossy, upsampling: false, upscaling: false, transcoding: false },
+    });
+    expect(model.labels).toEqual([label]);
+    expect(model.checks.every((check) => check.value === undefined)).toBe(true);
+  }
+  const unsupported = analysisModel({
+    ...file(),
+    lattice_score: null,
+    detections: { summary: "Clean", transcoding: false, upsampling: false },
+  });
+  expect(unsupported.checks.find((check) => check.key === "transcoding")?.value).toBeUndefined();
+  expect(unsupported.checks.find((check) => check.key === "upsampling")?.value).toBe(false);
+});
+
+it("retains a separate album measurement when track loudness was not requested", () => {
+  const album = { files: [{ path: "A.flac" }], measurement: { integrated_lufs: -19 } };
+  const partial = analysisModel({
+    ...file(),
+    analyses_run: [],
+    integrated_lufs: 0,
+    album_loudness: album,
+  });
+  expect(partial.data.album_loudness).toEqual(album);
+  expect(partial.gauges.some((item) => item.unit === "LUFS")).toBe(false);
+});
+
+it("never turns an empty legacy clipping block into a clean result", () => {
+  const clipping = {
+    clipped: false,
+    clip_events: 0,
+    clipped_samples: 0,
+    peak: 0,
+    peak_dbfs: null,
+    true_peak_dbtp: null,
+  };
+  const empty = analysisModel({ ...file(), clipping });
+  expect(empty.clipped).toBeUndefined();
+  expect(empty.clipEvents).toBeUndefined();
+  expect(analysisModel({ ...file(), clipping, pcm_range: { min: 0, max: 0 } }).clipped).toBe(false);
+});

@@ -1,7 +1,9 @@
+import type { EventListening } from "./EventTimeline";
 import { analysisSectionIds, changeAnalysisSection, type AnalysisSection } from "./disclosure";
 import { ReportDisclosure } from "./ReportDisclosure";
 import { AnalysisTechnical } from "./AnalysisTechnical";
 import { createMemo, createSignal, For, Show, type JSX } from "solid-js";
+import { AnalysisCoverage, type ResultsProps } from "./AnalysisCoverage";
 import { Icon } from "../components/Icon";
 import { analysisModel, type AnalysisModel } from "./model";
 import { french, integrityReading, type ReportTranslate } from "./presentation";
@@ -10,7 +12,9 @@ import { AnalysisMeasures } from "./AnalysisMeasures";
 import "./report.css";
 /** Props-only report: no IPC, account, storage, network or source-file access. */
 export interface AnalysisReportProps {
+  listening?: EventListening | undefined;
   analysis: unknown;
+  results?: ((props: ResultsProps) => JSX.Element) | undefined;
   /** Host-owned actions displayed before the disclosure control. */
   actions?: JSX.Element;
   title?: string | undefined;
@@ -44,6 +48,8 @@ export function AnalysisReport(props: AnalysisReportProps) {
     }
   });
   const checksum = (data: AnalysisModel) => integrityReading(data);
+  const flagged = (label: string) =>
+    !["Clean", "Non analysé", "Silence numérique", "Avec perte"].includes(label);
   return (
     <Show
       when={result().data}
@@ -123,25 +129,22 @@ export function AnalysisReport(props: AnalysisReportProps) {
               </p>
             </ReportDisclosure>
           </section>
-          <Show when={data().error}>
-            <div class="far-observation far-error" role="alert">
-              <Icon name="missing" />
-              <div>
-                <strong>{tr("Analyse incomplète")}</strong>
-                <p class="far-diagnostic">{data().error}</p>
-              </div>
-            </div>
-          </Show>
+          <AnalysisCoverage
+            results={props.results}
+            data={data()}
+            locale={props.locale ?? "fr"}
+            tr={tr}
+            open={expanded("coverage")}
+            onChange={(open) => toggle("coverage", open)}
+          />
           <section class="far-detection">
             <div class="far-detection-heading">
               <h3>{tr("Détection")}</h3>
               <div class="far-badges">
                 <For each={data().labels}>
                   {(label) => (
-                    <span
-                      classList={{ "far-warning": label !== "Clean" && label !== "Non analysé" }}
-                    >
-                      <Show when={label !== "Clean" && label !== "Non analysé"}>
+                    <span classList={{ "far-warning": flagged(label) }}>
+                      <Show when={flagged(label)}>
                         <Icon name="missing" />
                       </Show>
                       {tr(label)}
@@ -193,6 +196,7 @@ export function AnalysisReport(props: AnalysisReportProps) {
             <AnalysisIdentity data={data()} tr={tr} locale={props.locale ?? "fr"} />
           </ReportDisclosure>
           <AnalysisMeasures
+            listening={data().stale === false && !data().error ? props.listening : undefined}
             data={data()}
             expanded={expanded("measurements")}
             onExpandedChange={(open) => toggle("measurements", open)}
@@ -206,30 +210,6 @@ export function AnalysisReport(props: AnalysisReportProps) {
             expanded={expanded("technical")}
             onExpandedChange={(open) => toggle("technical", open)}
           />
-          <Show when={data().missing.length}>
-            <ReportDisclosure
-              label={tr("Mesures non fournies par ce rapport")}
-              open={expanded("coverage")}
-              onChange={(open) => toggle("coverage", open)}
-              section
-            >
-              <p>
-                {data()
-                  .missing.map((label) => tr(label))
-                  .join(" · ")}
-              </p>
-              <Show when={data().coverage}>
-                <p>
-                  {tr("Analyses demandées :")} {data().coverage?.join(" · ")}
-                </p>
-              </Show>
-              <p>
-                {tr(
-                  "Une valeur absente n’est pas zéro. Aucune mesure n’est déduite des autres pistes.",
-                )}
-              </p>
-            </ReportDisclosure>
-          </Show>
           <Show when={data().fileMd5 || data().crc32}>
             <ReportDisclosure
               label={tr("Empreintes du fichier")}

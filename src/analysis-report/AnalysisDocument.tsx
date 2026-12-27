@@ -74,6 +74,7 @@ export function AnalysisDocument(
       </Show>
       <AnalysisReport
         analysis={props.files[selected()]}
+        results={props.results}
         locale={props.locale}
         translate={props.translate}
         initialDetail={props.initialDetail}

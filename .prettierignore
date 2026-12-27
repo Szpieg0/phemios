@@ -14,6 +14,7 @@ src-tauri/binaries/
 .engine-cache/
 
 # Preserve published third-party source formatting; local changes are reviewed separately.
+vendor/flaccompagnon-analysis/
 vendor/glib/
 vendor/glib-macros/
 vendor/gtk3-macros/

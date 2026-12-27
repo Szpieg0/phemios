@@ -12,6 +12,8 @@ This transient result does not replace saved analyses. Applicable checks depend 
 
 Analysis shows coverage to avoid unnecessary repeated work. Sort its columns and open an album or track to inspect available results. Track icons open the corresponding measurements, spectra and lyrics.
 
+The track page, album results and imported reports share FlacCompagnon’s summary of source and spectrum, levels and dynamics, and stereo and signal. Expand **Full analysis results** to distinguish skipped checks from unavailable results. Click and dropout markers keep the start, duration and channel reported by the analyzer.
+
 For dynamics, levels, peaks, frequencies and interpretation limits, use [FlacCompagnon documentation](https://craft-and-code.github.io/FlacCompagnon/). Phémios does not turn these measures into an absolute quality verdict.
 
 ## Generate or export

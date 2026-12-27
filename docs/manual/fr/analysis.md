@@ -12,6 +12,8 @@ Ce résultat ponctuel ne remplace pas les analyses enregistrées. Selon le forma
 
 La vue Analyses montre leur couverture pour éviter les relances inutiles. Triez le tableau par ses colonnes et ouvrez un album ou une piste pour voir les résultats disponibles. Les icônes de piste ouvrent les mesures, spectres et paroles correspondants.
 
+La fiche Piste, les résultats de l’album et les rapports importés utilisent le résumé de FlacCompagnon. Il regroupe la source et le spectre, les niveaux et la dynamique, puis la stéréo et le signal. Dépliez **Résultats d’analyse complets** pour distinguer les contrôles non lancés des contrôles sans résultat. Les repères de clics et de coupures conservent le début, la durée et le canal indiqués par le rapport.
+
 Pour comprendre dynamique, niveau, crêtes, fréquences et limites d’interprétation, utilisez la [documentation FlacCompagnon](https://craft-and-code.github.io/FlacCompagnon/). Phémios ne convertit pas ces mesures en verdict absolu de qualité.
 
 ## Importer un résultat FlacCompagnon
