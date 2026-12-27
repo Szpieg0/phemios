@@ -8,6 +8,7 @@
   --bg: #121314;
   --surface: #1b1d1e;
   --accent: #d8f36a;
+  --accent-hover: #e4ff80;
   --muted: #a5a9a8;
   --text: #f1f0eb;
   --border: #323536;
@@ -144,7 +145,7 @@ h1 span {
   font-weight: 600;
 }
 .primary:hover {
-  background: #e4ff80;
+  background: var(--accent-hover);
   color: var(--bg);
 }
 .secondary:hover {
@@ -155,6 +156,8 @@ h1 span {
   --download-text: var(--text);
   --download-muted: var(--muted);
   --download-accent: var(--accent);
+  --download-on-accent: var(--bg);
+  --download-hover: var(--accent-hover);
   --download-border: var(--border);
   --download-shadow: var(--bg);
   --download-radius: 8px;
