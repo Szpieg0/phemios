@@ -29,6 +29,7 @@ export function albumFromDetail(raw: unknown, reference: string) {
   if (
     row?.kind !== "release" ||
     row.reference !== reference ||
+    (row.cover_available !== undefined && typeof row.cover_available !== "boolean") ||
     !Array.isArray(tracks) ||
     tracks.length > 4096 ||
     tracks.some(
@@ -51,7 +52,8 @@ export function albumFromDetail(raw: unknown, reference: string) {
     artist: row.album_artist,
     tags: [],
     track_count: tracks.length,
-    cover: typeof row.cover_path === "string",
+    // Older engines only describe an image beside the music.
+    cover: row.cover_available ?? typeof row.cover_path === "string",
   });
 }
 type AlbumAdmission = { owner: AccountSession; current: () => boolean };
