@@ -52,6 +52,7 @@ export function AssistantSettingsView(props: {
               "Éditeur de tags. Suggérer des corrections ou compléter les tags d’un fichier sélectionné.",
             )}
           </li>
+          <li>{t("DJ. Tester une annonce ou dialoguer avec un ou deux DJ dans l’onglet DJ.")}</li>
         </ul>
         <p class="muted">{t("L’horodatage automatique des paroles reste à intégrer.")}</p>
       </div>

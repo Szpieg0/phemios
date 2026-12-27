@@ -112,6 +112,14 @@ it("opens the Language and region preferences from the Home calendar", () => {
   });
 });
 
+it("opens the DJ preferences directly", () => {
+  expect(parseRoute("#/settings/dj")).toEqual({
+    kind: "section",
+    section: "settings",
+    tab: "dj",
+  });
+});
+
 it("opens the excluded-album-tracks preferences without adding a library menu", () => {
   expect(parseRoute("#/settings/excluded-tracks")).toEqual({
     kind: "section",

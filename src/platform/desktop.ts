@@ -1485,3 +1485,10 @@ export const suggestWithAssistant = (
   source: SourceId,
   owner: import("../library/server").AccountSession,
 ) => nativeCall<string>("assistant_suggest", { task, source, session: owner.nativeSession });
+
+/** Request one spoken-text preview. A live queue preview carries a captured login ticket. */
+export const generateDjPreview = (
+  preview: import("../dj/settings").DjBrief,
+  context: import("../dj/settings").DjPreviewContext,
+  queue?: { source: SourceId; session: string },
+) => nativeCall<string>("assistant_dj_preview", { preview, context, queue });

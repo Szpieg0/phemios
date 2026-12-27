@@ -4,4 +4,6 @@ Settings → AI saves one device-local OpenAI-compatible connection. Local mode 
 
 Saving settings does not contact the provider. Test sends a fixed probe without catalogue data. Collection creation explicitly sends the written description and stages an Aède-validated rule and name in the classic form. The file-tag editor explicitly sends the basename and allowlisted draft fields for one writable file. Suggestions must be reviewed before staging and use the normal protected tag review before any source-file change. Both workflows discard answers after a change of admitted scope. The native HTTP path has no redirects, proxy, general chat, audio transfer or automatic application of model output.
 
+The [DJ preview](dj.md) uses the same device connection for short solo and two-host scripts. The character editor can be used offline. Only the active hosts’ profiles accompany a generation request.
+
 Timing existing lyrics needs an audio-aware alignment provider and an admitted publication path. The current text connection does not estimate timestamps.

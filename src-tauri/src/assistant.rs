@@ -1,5 +1,5 @@
 //! Explicit native model access. The bridge never returns a provider credential.
-use phemios_core::assistant::{self, Config, Task};
+use phemios_core::assistant::{self, Config, DjContext, DjPreview, Task};
 use serde_json::Value;
 use tauri::State;
 
@@ -66,6 +66,60 @@ pub(crate) async fn assistant_suggest(
         })
     })
     .await
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct DjQueueOwner {
+    source: String,
+    session: String,
+}
+
+#[tauri::command]
+pub(crate) async fn assistant_dj_preview(
+    version: u32,
+    preview: DjPreview,
+    context: DjContext,
+    queue: Option<DjQueueOwner>,
+    state: State<'_, crate::aede::Aede>,
+) -> Result<String, String> {
+    crate::aede::bridge(version)?;
+    let engine = state.engine.clone();
+    match (context, queue) {
+        (context @ DjContext::Fictional, None) => {
+            crate::aede::blocking(move || {
+                with_saved_config(&engine, |config| {
+                    assistant::preview_dj(config, preview, context)
+                })
+            })
+            .await
+        }
+        (context @ DjContext::Queue { .. }, Some(queue)) => {
+            let origin = crate::aede::source(Some(&queue.source))?;
+            let owner = state.owner(origin);
+            let client = crate::aede::client(owner)?;
+            let held = owner.session.clone();
+            let generation = owner.generation.clone();
+            crate::aede::blocking(move || {
+                crate::sessions::scoped_dispatch(
+                    &held,
+                    &generation,
+                    Some(&queue.session),
+                    &client,
+                    || {
+                        if client.account()["account"]["role"] == "auditor" {
+                            return Err("Votre compte ne permet pas cette opération.".into());
+                        }
+                        with_saved_config(&engine, |config| {
+                            assistant::preview_dj(config, preview, context)
+                        })
+                    },
+                )
+            })
+            .await
+        }
+        _ => Err("Demande IA invalide ou trop longue.".into()),
+    }
 }
 
 fn with_saved_config(

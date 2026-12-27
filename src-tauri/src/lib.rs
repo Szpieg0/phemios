@@ -327,6 +327,7 @@ pub fn run() -> Result<(), tauri::Error> {
             assistant::assistant_config,
             assistant::assistant_test,
             assistant::assistant_suggest,
+            assistant::assistant_dj_preview,
             concerts::ticketmaster_config,
             concerts::concerts_events,
             #[cfg(target_os = "macos")]

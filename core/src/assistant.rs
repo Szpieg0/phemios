@@ -6,6 +6,10 @@ use std::time::Duration;
 use ureq::unversioned::transport::DefaultConnector;
 use url::{Host, Url};
 
+#[path = "assistant_dj.rs"]
+mod dj;
+pub use dj::{DjContext, DjPreview, preview_dj};
+
 const INVALID: &str = "Configuration IA invalide.";
 const RESPONSE: &str = "Réponse IA inexploitable.";
 

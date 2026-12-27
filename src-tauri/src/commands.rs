@@ -49,6 +49,8 @@ pub(crate) fn runtime_info() -> Result<RuntimeInfo, String> {
             "local_account_init_v1",
             "diagnostic_export",
             "assistant_v1",
+            "assistant_dj_preview_v1",
+            "assistant_dj_dialogue_v1",
             "audio_chain_diagnostic_v1",
             "support_host_v1",
             "library_tools_v1",
