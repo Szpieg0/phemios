@@ -34,6 +34,10 @@ On an Album page, the shield starts a fresh integrity test through Aède. Engine
 
 ## Saved results in a track page
 
+In **What to inspect or listen to**, select a click or dropout marker, or use Tab followed by Enter or Space. Playback starts three seconds before the event, clamped to the start of the track. Select the same marker again to replay the passage. Seeking within the current track keeps its queue. Escape closes the details without stopping playback.
+
+The waveform marks the event in orange and the playback position in the accent colour. Phémios displays the saved spectrogram when available. Otherwise, a compatible Aède engine can render a temporary preview without writing to the album. Missing visuals never block playback. Stale reports, reports of unknown freshness and standalone JSON files retain their marker details without starting playback.
+
 Format and resolution badges are followed by current FlacCompagnon authenticity findings: Clean, Upscaled, Upsampled or Transcoded. Several findings may coexist. A stale, failed or unqualified report supplies no badge. Clean means no indication was retained by the performed checks, not certified recording provenance.
 
 Album and Track analysis sections also offer **Import a JSON report**, which stores the selected supported report through Aède after confirmation. This is separate from the account-free temporary JSON reader in Analyses. An eligible administrator can start a missing analysis from the same page. These actions require an engine advertising the corresponding capability.

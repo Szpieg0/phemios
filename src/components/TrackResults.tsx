@@ -16,7 +16,7 @@ import { t } from "../i18n";
 import type { JSX } from "solid-js";
 import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
 import { PlayingBars } from "./PlayingBars";
-import { SpectrumDownload } from "./SpectrumDownload";
+import { TrackSpectrum } from "./TrackSpectrum";
 import { requestAede } from "../platform/desktop";
 import { useLibrary } from "../library/context";
 import type { Track } from "../library/server";
@@ -45,15 +45,14 @@ export function TrackResults(props: {
           !!props.missingAnalysis),
     ),
     [spectrum, setSpectrum] = createSignal(!!props.expanded && props.track.spectrum_available);
+  const [inspecting, setInspecting] = createSignal<unknown>();
+  const savedSpectrum = () => <TrackSpectrum id={id} track={props.track} visible={spectrum()} />;
   const [downloadStatus, setDownloadStatus] = createSignal(""),
     [downloadFailed, setDownloadFailed] = createSignal(false);
   createEffect(() => {
     void props.track.reference;
     void library.sessionFor(props.track.reference);
     setDownloadStatus("");
-  });
-  createEffect(() => {
-    if (spectrum()) void library.warmImage(props.track.reference, "spectrum");
   });
   const words = createTrackLyrics({
     timing: library.lyricsTiming,
@@ -209,6 +208,16 @@ export function TrackResults(props: {
             {(value) => (
               <AnalysisCharts
                 analysis={value}
+                reference={props.track.reference}
+                savedSpectrum={props.track.spectrum_available ? savedSpectrum : undefined}
+                onListen={() => {
+                  setInspecting(value);
+                  setSpectrum(props.track.spectrum_available);
+                }}
+                onClose={() => {
+                  if (inspecting() === value) setInspecting(undefined);
+                }}
+                active={inspecting() === value}
                 actions={
                   <AnalysisDownload
                     reference={props.track.reference}
@@ -229,34 +238,7 @@ export function TrackResults(props: {
           />
         </TrackResultPanel>
       </Show>
-      <Show when={spectrum()}>
-        <TrackResultPanel
-          id={`${id}-spectrum`}
-          title={t("Spectre")}
-          framed
-          actions={<SpectrumDownload reference={props.track.reference} />}
-        >
-          <Show
-            when={library.image(props.track.reference, "spectrum")}
-            fallback={
-              <Show when={!library.imageError(props.track.reference, "spectrum")}>
-                <PageLoader inline label={t("Chargement du spectre…")} />
-              </Show>
-            }
-          >
-            {(url) => (
-              <img class="spectrum" src={url()} alt={t("Spectre de {0}", props.track.title)} />
-            )}
-          </Show>
-          <Show when={library.imageError(props.track.reference, "spectrum")}>
-            <Feedback
-              error
-              persistent
-              message={library.imageError(props.track.reference, "spectrum") ?? ""}
-            />
-          </Show>
-        </TrackResultPanel>
-      </Show>
+      <Show when={!inspecting()}>{savedSpectrum()}</Show>
       <Show when={words.visible()}>
         <section id={`${id}-lyrics`} class="track-analysis track-lyrics">
           <div class="analysis-result-heading">

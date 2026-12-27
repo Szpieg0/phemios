@@ -1,3 +1,4 @@
+import { listenToEvent } from "./analysis-listening";
 import { createRoot } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createPlayback } from "./playback";
@@ -167,6 +168,34 @@ it("starts a historical track at its consumed position without playing its album
     order: [0],
     shuffled: false,
   });
+});
+it("sends the analysis preroll to the native start without a separate seek on the old queue", async () => {
+  const player = setup();
+  vi.mocked(requestAede).mockImplementation(async (path) =>
+    path === "/api/v1/status"
+      ? { capabilities: ["album_track_visibility"] }
+      : {
+          items: [
+            { reference: "track:1", release: null, title: "Title 1", number: 1, album_total: 1 },
+          ],
+        },
+  );
+  vi.mocked(playbackState).mockResolvedValue({
+    ...active,
+    reference: "track:1",
+    total: 1,
+    index: 0,
+    queue: [0],
+    position_ms: 3550,
+  });
+  await listenToEvent(player, "track:1", 6.55);
+  expect(playbackStart).toHaveBeenCalledExactlyOnceWith(["track:1"], "", 0, "without-effects", {
+    positionMs: 3550,
+    order: [0],
+    shuffled: false,
+  });
+  expect(vi.mocked(playbackControl).mock.calls.map(([command]) => command)).not.toContain("seek");
+  expect(player.state().reference).toBe("track:1");
 });
 it("refuses a historical offset on an old native host without starting from zero", async () => {
   const player = setup();

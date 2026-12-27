@@ -36,6 +36,10 @@ Dans une page Album, le bouclier demande au moteur Aède un nouveau test d’int
 
 ## Résultats enregistrés dans la fiche Piste
 
+Dans **À regarder ou à écouter**, cliquez sur un repère de clic ou de coupure, ou sélectionnez-le avec Tab puis appuyez sur Entrée ou Espace. La lecture commence trois secondes avant le défaut, au plus tôt au début de la piste. Un second clic rejoue le passage. Si la piste est déjà en lecture, la file est conservée. Échap masque le détail sans arrêter la lecture.
+
+La forme d’onde indique le défaut en orange et la position de lecture dans la couleur d’accent. Phémios affiche le spectrogramme enregistré quand il existe. Sinon, un moteur Aède compatible peut en calculer un aperçu temporaire, sans écrire dans l’album. La lecture continue même si un visuel est indisponible. Les repères des rapports périmés, sans fraîcheur confirmée ou ouverts hors catalogue restent consultables sans lancer la lecture.
+
 Les badges de format et de résolution sont suivis des indices d’authenticité FlacCompagnon actuels : Clean, Upscaled, Upsampled ou Transcoded. Plusieurs indices peuvent coexister. Un rapport périmé, en erreur ou sans fraîcheur confirmée ne fournit aucun badge. Clean signifie qu’aucun indice n’a été retenu par les contrôles réalisés, sans certifier l’origine de l’enregistrement.
 
 Les sections Analyse des fiches Album et Piste proposent aussi **Importer un rapport JSON**, qui enregistre le rapport pris en charge dans Aède après confirmation. Cela reste distinct de la lecture temporaire sans compte dans Analyses. Un administrateur peut lancer une analyse manquante depuis la même fiche. Ces actions nécessitent un moteur annonçant la capacité correspondante.

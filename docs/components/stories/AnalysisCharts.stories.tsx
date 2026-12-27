@@ -1,3 +1,8 @@
+import { createSignal } from "solid-js";
+import { AnalysisListeningView } from "../../../src/components/AnalysisListeningView";
+import { waveformPath } from "../../../src/library/waveform";
+import nativeSpectrum from "../fixtures/analysis-preview.png";
+import envelope from "../fixtures/analysis-waveform.json";
 import { expect, userEvent, within } from "storybook/test";
 import { AnalysisDocument } from "../../../src/analysis-report/AnalysisDocument";
 import { parseAnalysisDocument } from "../../../src/analysis-report/model";
@@ -71,5 +76,79 @@ export const SharedResults: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Tout replier" }));
     expect(canvasElement.querySelectorAll("details[open]")).toHaveLength(0);
     canvasElement.dataset.sharedAnalysis = "passed";
+  },
+};
+
+/** Fixture-only player and recorded image. No media or native requests in Storybook. */
+function ListeningFixture(props: { stale: boolean }) {
+  const [plays, setPlays] = createSignal(0);
+  const path = waveformPath(envelope);
+  return (
+    <div data-plays={plays()}>
+      <AnalysisCharts
+        analysis={{
+          source: "flaccompagnon",
+          stale: props.stale,
+          source_data: report.report.files[1],
+        }}
+        listening={{
+          busy: false,
+          play: () => setPlays((n) => n + 1),
+          view: (cue) => (
+            <AnalysisListeningView
+              duration={cue.duration}
+              start={cue.event.start}
+              position={cue.event.start - 2}
+              path={path}
+              failed={false}
+            >
+              <img src={nativeSpectrum} alt="Spectrogramme de test" />
+            </AnalysisListeningView>
+          ),
+        }}
+      />
+    </div>
+  );
+}
+
+export const Listening: Story = {
+  render: () => <ListeningFixture stale={false} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const click = canvas.getByRole("button", { name: /Écouter Clic.*3,25/ });
+    const dropout = canvas.getByRole("button", { name: /Écouter Coupure.*6,55/ });
+    expect(canvas.queryByRole("img", { name: "Forme d’onde" })).toBeNull();
+    await userEvent.click(click);
+    expect(canvas.getByRole("img", { name: "Forme d’onde" })).toBeVisible();
+    const spectrum = canvas.getByRole("img", { name: "Spectrogramme de test" });
+    expect(spectrum).toBeVisible();
+    await userEvent.click(click);
+    expect(canvasElement.querySelector("[data-plays]")).toHaveAttribute("data-plays", "2");
+    (dropout as unknown as SVGElement).focus();
+    await userEvent.keyboard("{Enter}");
+    expect(canvas.getByRole("status")).toHaveTextContent("6,55 s");
+    expect(Number(canvasElement.querySelector(".analysis-defect")?.getAttribute("x1"))).toBeCloseTo(
+      6550 / 12,
+    );
+    expect(canvas.getByRole("img", { name: "Spectrogramme de test" })).toBe(spectrum);
+    await userEvent.keyboard("{Escape}");
+    expect(canvas.queryByRole("img", { name: "Forme d’onde" })).toBeNull();
+    await userEvent.keyboard(" ");
+    expect(canvasElement.querySelector("[data-plays]")).toHaveAttribute("data-plays", "4");
+    expect(canvas.getByRole("img", { name: "Forme d’onde" })).toBeVisible();
+    const body = canvasElement.querySelector<HTMLElement>(".analysis-listening")!;
+    expect(body.scrollWidth).toBeLessThanOrEqual(body.clientWidth + 1);
+    canvasElement.dataset.listening = "passed";
+  },
+};
+export const StaleMarkers: Story = {
+  render: () => <ListeningFixture stale />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /Coupure.*6,55/ }));
+    expect(canvasElement.querySelector("[data-plays]")).toHaveAttribute("data-plays", "0");
+    expect(canvas.getByRole("status")).toHaveTextContent("6,55 s");
+    expect(canvas.queryByRole("img", { name: "Forme d’onde" })).toBeNull();
+    canvasElement.dataset.staleMarkers = "passed";
   },
 };

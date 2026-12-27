@@ -2,6 +2,10 @@
 
 `native-spectrum-1200.png` and `native-spectrum-1800.png` are unmodified outputs of Aède's test-only `tools/native-platform/acceptance_tests.rs` renderer case, generated from the original shared `ramp.ape` fixture with the actual FlacCompagnon Rust analyzer/PNG renderer. Plot sizes are 1200×627 and 1800×940; complete framed PNGs are 1448×903 and 2048×1216. Set `NATIVE_AUDIO_CAPTURE_DIR` during that acceptance run to regenerate them. They contain fictional titles and generated audio only. The explorer displays and downloads the same bytes; it does not re-encode an image or start an analysis job.
 
+## Analysis listening fixtures
+
+The two 12-second report entries in `analysis-results.json` exercise a full and a selective FlacCompagnon analysis after Aède export. The waveform and preview were captured separately through Aède's waveform and spectrum-preview requests using a synthetic stereo FLAC with the same event positions. The left channel contains a 660 Hz sine and a single impulse at frame 156000, the right a 440 Hz cosine muted for 1440 frames from frame 314400. Both use a 48 kHz sample rate. The waveform reference is fictional. The story simulates only the player clock and starts no audio.
+
 ## Equalizer inspection fixtures
 
 `equalizer-views.json` was refreshed from the current Aède source through `PlaybackProfile::parse()`, `PlaybackProfile::document()` and `aede_autoeq::editor_reply(profile, Some(48000), None)`. This pure inspection includes the current shared editor/catalogue capabilities and never opens the network. No response mathematics is implemented in Storybook.

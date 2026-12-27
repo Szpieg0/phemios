@@ -11,6 +11,7 @@ fn busy_retries_retire_for_json_artwork_spectra_and_policy_admission() {
             "missing",
             "artwork",
             "spectrum",
+            "spectrum-preview",
             "booklet",
             "parental",
             "download",
@@ -70,6 +71,10 @@ fn busy_retries_retire_for_json_artwork_spectra_and_policy_admission() {
                 "artwork" => fixture
                     .client
                     .artwork_admitted("release:fixture", "cover", current)
+                    .map(|_| ()),
+                "spectrum-preview" => fixture
+                    .client
+                    .original_artwork_admitted("track:fixture", "spectrum-preview", current)
                     .map(|_| ()),
                 "spectrum" => fixture
                     .client

@@ -239,17 +239,21 @@ impl Client {
         original: bool,
         current: impl Fn() -> Result<(), String>,
     ) -> Result<Vec<u8>, String> {
+        // A temporary analysis image always uses the live, session-checked
+        // original-image path. Never persist it in the offline artwork cache.
+        let preview = original && kind == "spectrum-preview" && reference.starts_with("track:");
         if reference.len() > 16 * 1024
-            || !matches!(
-                kind,
-                "cover"
-                    | "banner"
-                    | "background"
-                    | "portrait"
-                    | "logo"
-                    | "spectrum"
-                    | "contributor-portrait"
-            )
+            || !preview
+                && !matches!(
+                    kind,
+                    "cover"
+                        | "banner"
+                        | "background"
+                        | "portrait"
+                        | "logo"
+                        | "spectrum"
+                        | "contributor-portrait"
+                )
         {
             return Err("Image non prise en charge.".into());
         }

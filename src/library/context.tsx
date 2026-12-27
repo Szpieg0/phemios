@@ -1,3 +1,4 @@
+import { createCatalogWaveforms } from "./catalog-waveforms";
 import { createAudioChainObserver } from "./audio-chain-observer";
 import { playbackState } from "../platform/desktop";
 import { createTagEditor } from "../tag-editor/controller";
@@ -150,6 +151,7 @@ interface Library {
   television: ReturnType<typeof createTelevisionWindow>;
   networkAudio: ReturnType<typeof createNetworkAudio>;
   player: ReturnType<typeof createMixedQueue>;
+  waveforms: ReturnType<typeof createCatalogWaveforms>;
   /** Durable native history notice from the selected authority, including a confirmed Stop. */
   listeningCheckpoint: (source: SourceId) => string | undefined;
   radio: ReturnType<typeof createRadioPlayback>;
@@ -328,6 +330,10 @@ export function LibraryProvider(props: ParentProps) {
     }),
   };
   const admittedSnapshot = (owner: SourceId) => admitted[owner]();
+  const waveforms = createCatalogWaveforms(
+    sessionAt,
+    (source) => admittedSnapshot(source)?.scannedAt,
+  );
   function stopControlledSource(owner: SourceId) {
     policyEpochs[owner]++;
     annotationsLoader.reset(owner);
@@ -1918,6 +1924,7 @@ export function LibraryProvider(props: ParentProps) {
     television,
     networkAudio,
     player,
+    waveforms,
     listeningCheckpoint,
     artists,
     albums,
