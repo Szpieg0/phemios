@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/brand/phemios-icon.svg" alt="Phémios logo" width="128" height="128">
+</p>
+
 # Phémios
 
 [![Release](https://github.com/craft-and-code/phemios/actions/workflows/release.yml/badge.svg)](https://github.com/craft-and-code/phemios/actions/workflows/release.yml) [![GitHub Pages](https://github.com/craft-and-code/phemios/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/craft-and-code/phemios/actions/workflows/pages.yml)
