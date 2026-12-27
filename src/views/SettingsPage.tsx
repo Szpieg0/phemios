@@ -7,6 +7,7 @@ import { SettingsAede } from "./SettingsAede";
 import { SettingsImports } from "./SettingsImports";
 import { SettingsBackup } from "./SettingsBackup";
 import { SettingsShortcuts } from "./SettingsShortcuts";
+import { createFreshStatus } from "../library/fresh-status";
 import { Feedback } from "../components/Feedback";
 import { SettingsExcludedTracks } from "./SettingsExcludedTracks";
 import { SettingsPlayback } from "./SettingsPlayback";
@@ -27,6 +28,7 @@ export function SettingsPage(props: {
   onNavigationActive?: (active: boolean) => void;
 }) {
   const library = useLibrary();
+  const saved = createFreshStatus(library.savedSettings.status);
   const tabs = [
     { icon: "library", id: "libraries", label: "Bibliothèques" },
     { icon: "globe", id: "services", label: "Sources externes" },
@@ -112,7 +114,7 @@ export function SettingsPage(props: {
         <Show when={tab() === "about"}>
           <SettingsAbout />
         </Show>
-        <Feedback message={library.savedSettings.status()} />
+        <Feedback message={saved()} />
         <Feedback error message={library.savedSettings.error()} />
       </div>
     </section>
