@@ -407,3 +407,68 @@ it.each(["local", "server"] as const)(
     }
   },
 );
+
+it("keeps access and playback while a busy Aède recovers within the bounded retries", async () => {
+  const session = owner(),
+    busy = Error("Aède est occupé. Réessayez dans quelques instants."),
+    request = vi
+      .fn()
+      .mockResolvedValueOnce(status())
+      .mockRejectedValueOnce(busy)
+      .mockRejectedValueOnce(busy)
+      .mockResolvedValue(status()),
+    unavailable = vi.fn();
+  let dispose!: () => void;
+  const access = createRoot((end) => {
+    dispose = end;
+    return createParentalAccess({
+      session: (source) => (source === "server" ? session : undefined),
+      source: () => "server",
+      changed: vi.fn(),
+      unavailable,
+      request,
+    });
+  });
+  try {
+    await settleParental();
+    const read = access.refresh("server");
+    await settleParental();
+    expect(access.available()).toBe(true);
+    await vi.advanceTimersByTimeAsync(3000);
+    await expect(read).resolves.toEqual(status());
+    expect(access.available()).toBe(true);
+    expect(unavailable).not.toHaveBeenCalled();
+  } finally {
+    dispose();
+  }
+});
+it("still closes access when Aède stays busy beyond the bounded retries", async () => {
+  const session = owner(),
+    request = vi
+      .fn()
+      .mockResolvedValueOnce(status())
+      .mockRejectedValue(Error("Aède est occupé. Réessayez dans quelques instants.")),
+    unavailable = vi.fn();
+  let dispose!: () => void;
+  const access = createRoot((end) => {
+    dispose = end;
+    return createParentalAccess({
+      session: (source) => (source === "server" ? session : undefined),
+      source: () => "server",
+      changed: vi.fn(),
+      unavailable,
+      request,
+    });
+  });
+  try {
+    await settleParental();
+    const refused = expect(access.refresh("server")).rejects.toThrow("occupé");
+    await vi.advanceTimersByTimeAsync(7000);
+    await refused;
+    expect(access.available()).toBe(false);
+    expect(access.catalogVisible("server", undefined)).toBe(false);
+    expect(unavailable).toHaveBeenCalledOnce();
+  } finally {
+    dispose();
+  }
+});

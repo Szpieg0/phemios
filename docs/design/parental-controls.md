@@ -92,3 +92,7 @@ Policies and listening accounting are protected Aède account data. They are not
 Pure policy parsing, exact owner/revision administration, artist selection and schedule editing have isolated tests and Storybook states. Access tests cover concurrent reads, replaced sessions, malformed status, recovery, restored same-revision policies and stable rendering under usage-only polling. External-media tests cover late grants, short/expired grants, skewed client clocks, hung renewals and per-slice consumption. Native and backend checks remain necessary to verify their separate enforcement boundaries. UI/browser verification does not establish physical audio timing, actual HQPlayer behavior, hostile OS isolation or other-platform acceptance.
 
 Relevant implementations are `src/library/parental-controls.ts`, `parental-admin.ts`, `parental-access.ts` and `parental-media.ts`, `src/views/SettingsParental.tsx`, the narrow native policies in `core/src/network_parental.rs`, and Aède's `aede-core::parental` module. See [local engine and settings](local-engine.md), [radio transport](radio-tuner.md) and [podcasts](podcasts.md) for the underlying account and media contracts.
+
+## Short contention
+
+The access check retries an explicit "busy" reply after one, two and four seconds. The last confirmed policy stays enforced meanwhile. Access closes if Aède is still busy after these retries, and any other failure closes it immediately.
