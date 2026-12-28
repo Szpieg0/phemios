@@ -568,3 +568,7 @@ The WebAssembly adapter uses a fixed float64 interleaved buffer and the same flo
 ## Output listening profiles and native IR import
 
 See [output profiles](output-profiles.md) for machine/account associations using the shared Aède preset library, explicit endpoint volume control and the WAV/FLAC convolution picker. These optional native capabilities require a matching host; they do not change ordinary source PCM, DoP framing or the software listening slider.
+
+## Native macOS menu bar
+
+`menu_language` replaces the menu bar with English or French texts as soon as the interface has restored its preferences and again on every language change, without a restart. The “Phémios” title is never translated. Undo, Copy, Minimize, Quit and the other standard actions remain macOS predefined items, so their behavior and shortcuts do not depend on the language. Any other language is refused. Hosts without a native menu bar do not advertise `menu_language_v1` and are never called.

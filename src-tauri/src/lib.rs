@@ -275,6 +275,8 @@ pub fn run() -> Result<(), tauri::Error> {
             #[cfg(target_os = "macos")]
             media_keys::media_keys_update,
             #[cfg(target_os = "macos")]
+            menu::menu_language,
+            #[cfg(target_os = "macos")]
             recognition::recognition_start,
             #[cfg(target_os = "macos")]
             recognition::recognition_cancel,
