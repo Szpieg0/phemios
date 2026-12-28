@@ -5876,5 +5876,10 @@
   "Derniers ajouts à la bibliothèque": "Recently added to the library",
   "Mieux notés": "Highest rated",
   "Favoris d’abord": "Favourites first",
-  "Moins écoutés récemment": "Least played recently"
+  "Moins écoutés récemment": "Least played recently",
+  "Mettez à jour Aède pour localiser ce fichier.": "Update Aède to locate this file.",
+  "Afficher {0} dans l’explorateur": "Show {0} in file explorer",
+  "Ce fichier n’est plus à cet emplacement. Vérifiez le disque, puis actualisez la bibliothèque.": "This file is no longer at this location. Check the disk, then refresh the library.",
+  "Montrer l’élément dans le Finder ou l’explorateur de fichiers du système": "Show the item in Finder or the system file explorer",
+  "Réponse de dossier incohérente.": "Inconsistent folder response."
 }

@@ -13,6 +13,7 @@ import { TrackVersionsView } from "../components/CatalogueRelations";
 import { CreditEnrichment } from "../components/CreditEnrichment";
 import { CatalogueProvenance, TrackIdentification } from "../components/CatalogueEvidence";
 import { TrackCreditsView } from "../components/TrackCreditsView";
+import { FilePath } from "../components/FilePath";
 import { DsdSourceFacts } from "../components/DsdSourceFacts";
 import { Feedback } from "../components/Feedback";
 import { createCatalogueEntity } from "../library/demand-catalogue";
@@ -281,7 +282,9 @@ export function TrackPage(props: {
               </dl>
               <DsdSourceFacts properties={row().properties} />
               <Show when={row().path}>
-                <p class="track-path">{row().path}</p>
+                <div class="track-path">
+                  <FilePath path={row().path!} reference={props.reference} />
+                </div>
               </Show>
             </section>
             <Show
