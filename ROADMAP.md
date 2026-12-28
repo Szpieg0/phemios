@@ -1,6 +1,6 @@
 # Fork roadmap
 
-Working list for this fork: confirmed defects first, then media support, then ideas. The project's own implementation phases remain in [docs/design/roadmap.md](docs/design/roadmap.md).
+Working list for this fork: confirmed defects first, then media support, then ideas. The project's own implementation phases remain in [docs/design/roadmap.md](https://github.com/Szpieg0/phemios/blob/main/docs/design/roadmap.md).
 
 An item is ticked once its change is merged into this fork's `main`. "Aède" marks work that belongs in the engine rather than in Phémios.
 
