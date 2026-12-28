@@ -30,6 +30,8 @@ fn bridge_requests_cannot_supply_another_url_or_arbitrary_admin_command() {
     assert!(allowed("PUT", "/api/me/v1/annotation"));
     assert!(allowed("GET", "/api/me/v1/search"));
     assert!(allowed("GET", "/api/me/v1/global-search"));
+    assert!(allowed("GET", "/api/me/v1/presentation/artist-discovery"));
+    assert!(!allowed("POST", "/api/me/v1/presentation/artist-discovery"));
     assert!(!allowed("POST", "/api/me/v1/global-search"));
     assert!(!allowed("POST", "/api/me/v1/search"));
 }
