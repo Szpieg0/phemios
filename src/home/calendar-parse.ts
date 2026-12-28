@@ -1,4 +1,5 @@
 import ICAL from "ical.js";
+import { t } from "../i18n";
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -44,7 +45,7 @@ export function calendarEvents(text: string, now: number): CalendarEvents {
     if (from >= until || to < now || (to === now && to > from)) return;
     rows.set(key, {
       id: key,
-      title: String(event.summary || "Évènement").slice(0, 1024),
+      title: String(event.summary || t("Événement")).slice(0, 1024),
       start: from,
       end: to,
       allDay: start.isDate,
