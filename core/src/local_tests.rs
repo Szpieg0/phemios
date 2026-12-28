@@ -69,6 +69,15 @@ fn api_keys_preserve_empty_inputs_and_support_explicit_removal() {
     assert_eq!(result["keys"]["fanart"], false);
     assert_eq!(result["keys"]["acoustid"], true);
     assert_eq!(engine.fetch_keys().unwrap(), json!({"acoustid":"second"}));
+    engine.set_acoustid_user(" personal ", false).unwrap();
+    engine.set_acoustid_user("", false).unwrap();
+    assert_eq!(engine.status().unwrap()["keys"]["acoustid_user"], true);
+    assert_eq!(
+        engine.fetch_keys().unwrap(),
+        json!({"acoustid":"second","acoustid_user":"personal"})
+    );
+    engine.set_acoustid_user("", true).unwrap();
+    assert_eq!(engine.fetch_keys().unwrap(), json!({"acoustid":"second"}));
 }
 
 #[test]

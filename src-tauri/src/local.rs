@@ -335,6 +335,25 @@ pub(crate) async fn local_keys(
     .await
 }
 
+/// Retain the personal AcoustID key; it is never returned to the interface.
+#[tauri::command]
+pub(crate) async fn local_acoustid_user(
+    version: u32,
+    key: String,
+    remove: bool,
+    state: State<'_, Aede>,
+) -> Result<(), String> {
+    bridge(version)?;
+    let engine = state.engine.clone();
+    blocking(move || {
+        engine
+            .lock()
+            .map_err(|_| "Moteur local occupé.")?
+            .set_acoustid_user(&key, remove)
+    })
+    .await
+}
+
 #[tauri::command]
 pub(crate) async fn local_discogs(
     version: u32,

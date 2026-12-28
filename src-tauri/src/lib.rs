@@ -396,6 +396,7 @@ pub fn run() -> Result<(), tauri::Error> {
             local::local_scan,
             local::local_root_action,
             local::local_keys,
+            local::local_acoustid_user,
             local::local_discogs,
             podcast::podcast_directory,
             podcast::podcast_feed,

@@ -679,7 +679,7 @@ export interface LocalStatus {
   enabled: boolean;
   running: boolean;
   roots: { path: string; available: boolean; mount: string | null }[];
-  keys: { fanart: boolean; acoustid: boolean; discogs?: boolean };
+  keys: { fanart: boolean; acoustid: boolean; acoustid_user?: boolean; discogs?: boolean };
 }
 export const localStatus = () => nativeCall<LocalStatus>("local_status");
 export async function startLocal() {
@@ -720,6 +720,10 @@ export const saveLocalKeys = (
   removeFanart: boolean,
   removeAcoustid: boolean,
 ) => nativeCall<void>("local_keys", { fanart, acoustid, removeFanart, removeAcoustid });
+
+/** Retain the personal AcoustID key without returning it to the WebView. */
+export const saveAcoustidUserKey = (key: string, remove = false) =>
+  nativeCall<void>("local_acoustid_user", { key, remove });
 
 /** Retain the device-local token without returning a stored credential to the WebView. */
 export const saveDiscogsToken = (token: string, remove = false) =>

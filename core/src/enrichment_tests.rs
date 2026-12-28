@@ -83,3 +83,20 @@ fn discogs_credentials_are_attached_only_to_supported_explicit_label_images() {
     attach_discogs_token(&mut without_token, None, &json!({})).unwrap();
     assert_eq!(without_token, original);
 }
+
+#[test]
+fn the_personal_acoustid_key_reaches_only_an_engine_that_knows_it() {
+    let keys = json!({"acoustid":"application","acoustid_user":"person"});
+    let mut old = json!({});
+    attach_service_keys(
+        &mut old,
+        &keys,
+        &json!({"capabilities":["fetch_service_keys"]}),
+    )
+    .unwrap();
+    assert_eq!(old["service_keys"], json!({"acoustid":"application"}));
+    let mut new = json!({});
+    let status = json!({"capabilities":["fetch_service_keys","acoustid_user_key_v1"]});
+    attach_service_keys(&mut new, &keys, &status).unwrap();
+    assert_eq!(new["service_keys"], keys);
+}

@@ -1,4 +1,6 @@
 import { SettingsListenBrainz } from "./SettingsListenBrainz";
+import { AcoustidUserKeyField } from "../components/AcoustidUserKeyField";
+import { SettingsAcoustidContribution } from "./SettingsAcoustidContribution";
 import { DiscogsTokenField } from "../components/DiscogsTokenField";
 import { EnrichmentOptionsView } from "../components/EnrichmentOptionsView";
 import { CheckboxRow } from "../../packages/ui/CheckboxRow";
@@ -14,7 +16,12 @@ import { Feedback } from "../components/Feedback";
 import { createToolPreferences } from "../library/tool-preferences";
 import { t } from "../i18n";
 import { createMemo, createSignal, onCleanup, For, Show } from "solid-js";
-import { localStatus, saveLocalKeys, saveDiscogsToken } from "../platform/desktop";
+import {
+  localStatus,
+  saveAcoustidUserKey,
+  saveLocalKeys,
+  saveDiscogsToken,
+} from "../platform/desktop";
 import { useLibrary } from "../library/context";
 import { sourceLabel } from "../library/sources";
 import {
@@ -44,6 +51,7 @@ export function SettingsServices() {
   const library = useLibrary(),
     [fanart, setFanart] = createSignal(""),
     [acoustid, setAcoustid] = createSignal(""),
+    [acoustidUser, setAcoustidUser] = createSignal(""),
     [discogsKey, setDiscogsKey] = createSignal(""),
     [message, setMessage] = createSignal(""),
     [busy, setBusy] = createSignal(false),
@@ -105,12 +113,13 @@ export function SettingsServices() {
       },
     });
   }
-  async function save(key: "fanart" | "acoustid" | "discogs", remove = false) {
+  async function save(key: "fanart" | "acoustid" | "acoustid_user" | "discogs", remove = false) {
     if (busy()) return;
     const held = interfaceProfileIdentity(),
       current = () => alive && interfaceProfileIdentity() === held,
       fanartKey = fanart(),
       acoustidKey = acoustid(),
+      userKey = acoustidUser(),
       discogsToken = discogsKey(),
       activateFanart = key === "fanart" && !remove && !!fanartKey.trim();
     setBusy(true);
@@ -122,12 +131,14 @@ export function SettingsServices() {
         save: () =>
           key === "discogs"
             ? saveDiscogsToken(remove ? "" : discogsToken, remove)
-            : saveLocalKeys(
-                key === "fanart" && !remove ? fanartKey : "",
-                key === "acoustid" && !remove ? acoustidKey : "",
-                key === "fanart" && remove,
-                key === "acoustid" && remove,
-              ),
+            : key === "acoustid_user"
+              ? saveAcoustidUserKey(remove ? "" : userKey, remove)
+              : saveLocalKeys(
+                  key === "fanart" && !remove ? fanartKey : "",
+                  key === "acoustid" && !remove ? acoustidKey : "",
+                  key === "fanart" && remove,
+                  key === "acoustid" && remove,
+                ),
         refresh: async () => {
           await statusRead.refetchAfterWrite();
           if (statusRead.error()) throw new Error(statusRead.error());
@@ -135,6 +146,7 @@ export function SettingsServices() {
         commit: () => {
           if (key === "fanart" && fanart() === fanartKey) setFanart("");
           if (key === "acoustid" && acoustid() === acoustidKey) setAcoustid("");
+          if (key === "acoustid_user" && acoustidUser() === userKey) setAcoustidUser("");
           if (key === "discogs" && discogsKey() === discogsToken) setDiscogsKey("");
           if (activateFanart) setFanartPass(true);
           if (key === "fanart" && remove) setFanartPass(false);
@@ -186,6 +198,16 @@ export function SettingsServices() {
         removable={status()?.keys.acoustid === true}
         onInput={setAcoustid}
         onSave={(remove) => void save("acoustid", remove)}
+      />
+      <AcoustidUserKeyField
+        value={acoustidUser()}
+        configured={status()?.keys.acoustid_user === true}
+        supported={status() ? typeof status()?.keys.acoustid_user === "boolean" : undefined}
+        disabled={library.demo || !status()}
+        busy={busy()}
+        removable={status()?.keys.acoustid_user === true}
+        onInput={setAcoustidUser}
+        onSave={(remove) => void save("acoustid_user", remove)}
       />
       <DiscogsTokenField
         value={discogsKey()}
@@ -294,7 +316,7 @@ export function SettingsServices() {
       <h3>Chromaprint</h3>
       <p class="muted">
         {t(
-          "Aède utilise fpcalc pour calculer les empreintes manquantes sur la machine qui héberge chaque bibliothèque. Aucun envoi vers AcoustID.",
+          "Aède utilise fpcalc pour calculer les empreintes manquantes sur la machine qui héberge chaque bibliothèque. Ce calcul n’envoie rien à AcoustID.",
         )}
       </p>
       <ActionButton
@@ -304,6 +326,7 @@ export function SettingsServices() {
       >
         {t("Calculer les empreintes Chromaprint")}
       </ActionButton>
+      <SettingsAcoustidContribution />
       <Show
         when={
           !targets().length ||

@@ -26,6 +26,12 @@ Pour retirer une suggestion, sélectionnez sa ligne puis **Supprimer l’étique
 
 Dans **Préférences → Sources externes**, sélectionnez les bibliothèques et cliquez sur **Calculer les empreintes Chromaprint** avec un compte administrateur Aède. La barre de progression indique les fichiers traités et les échecs par bibliothèque. Le calcul conserve les empreintes existantes et requiert `fpcalc` ou FFmpeg avec le support Chromaprint sur la machine qui héberge Aède. Il n’envoie aucune donnée à AcoustID.
 
+## Clés et contributions AcoustID
+
+AcoustID reconnaît un enregistrement à partir de son empreinte. Il utilise deux clés gratuites : une clé d’application et votre clé utilisateur, à demander sur [acoustid.org/api-key](https://acoustid.org/api-key). À partir du 1er janvier 2027, la recherche d’un enregistrement demande les deux. Saisissez-les dans **Préférences → Sources externes**. Le service public est gratuit pour un usage non commercial.
+
+Vous pouvez aussi donner des empreintes à la base publique AcoustID, pour aider d’autres personnes à identifier des éditions rares. Cette option est désactivée par défaut. Après l’activation de **Me proposer des pistes à envoyer à AcoustID** par un administrateur, Phémios liste les pistes qui ont une empreinte à jour et un enregistrement MusicBrainz confirmé. Rien n’est envoyé avant que vous ayez relu la liste, écarté ce que vous voulez et confirmé. Une contribution contient l’empreinte, la durée et l’identifiant MusicBrainz ; elle devient publique et est rattachée à votre compte AcoustID. Les noms de fichiers, les tags, les notes et l’historique d’écoute ne sont jamais envoyés. Une bibliothèque sur un serveur distant utilise les clés de ce serveur.
+
 ## Pistes exclues des albums
 
 L’onglet **Pistes exclues** retrouve les morceaux décochés dans les albums de la bibliothèque choisie, pour le compte connecté. Recochez une piste pour la réinclure dans la lecture de son album et les ajouts groupés. Les liens permettent d’ouvrir la piste ou l’album ; les résultats sont paginés par 50. **Actualiser** recharge les exclusions du compte.

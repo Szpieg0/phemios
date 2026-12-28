@@ -231,7 +231,7 @@ impl Engine {
             })
             .collect::<Vec<_>>();
         Ok(
-            json!({"interactive_login":value["interactive_login"].as_bool().unwrap_or(false),"enabled":value["enabled"],"running":running,"roots":roots,"keys":{"fanart":value["keys"]["fanart"].as_str().is_some(),"acoustid":value["keys"]["acoustid"].as_str().is_some(),"discogs":self.discogs_token()?.is_some()}}),
+            json!({"interactive_login":value["interactive_login"].as_bool().unwrap_or(false),"enabled":value["enabled"],"running":running,"roots":roots,"keys":{"fanart":value["keys"]["fanart"].as_str().is_some(),"acoustid":value["keys"]["acoustid"].as_str().is_some(),"acoustid_user":value["keys"]["acoustid_user"].as_str().is_some(),"discogs":self.discogs_token()?.is_some()}}),
         )
     }
     /// Automatic bootstrap is unavailable once a human account has been admitted.
@@ -643,11 +643,18 @@ impl Engine {
         remove_fanart: bool,
         remove_acoustid: bool,
     ) -> Result<(), String> {
-        let mut value = self.config()?;
-        for (key, text, remove) in [
+        self.set_keys(&[
             ("fanart", fanart, remove_fanart),
             ("acoustid", acoustid, remove_acoustid),
-        ] {
+        ])
+    }
+    /// Save the personal AcoustID key, required to contribute and, from 2027, to look up.
+    pub fn set_acoustid_user(&mut self, key: &str, remove: bool) -> Result<(), String> {
+        self.set_keys(&[("acoustid_user", key, remove)])
+    }
+    fn set_keys(&mut self, changes: &[(&str, &str, bool)]) -> Result<(), String> {
+        let mut value = self.config()?;
+        for &(key, text, remove) in changes {
             if text.len() > 1024 || text.chars().any(char::is_control) {
                 return Err("Clé API invalide.".into());
             }

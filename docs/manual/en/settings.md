@@ -24,7 +24,13 @@ To remove a suggestion, select its row and choose **Remove the selected tag from
 
 ## Chromaprint fingerprints
 
-In **Preferences → External sources**, select the libraries and choose **Compute Chromaprint fingerprints** with an Aède administrator account. Progress shows processed files and failures for each library. Aède keeps existing fingerprints and requires `fpcalc` or FFmpeg with Chromaprint support on its host machine. The calculation sends no data to AcoustID.
+In **Preferences → External services**, select the libraries and choose **Compute Chromaprint fingerprints** with an Aède administrator account. Progress shows processed files and failures for each library. Aède keeps existing fingerprints and requires `fpcalc` or FFmpeg with Chromaprint support on its host machine. The calculation sends no data to AcoustID.
+
+## AcoustID keys and contributions
+
+AcoustID recognizes a recording from its fingerprint. It uses two free keys: an application key and your own user key, which you get at [acoustid.org/api-key](https://acoustid.org/api-key). From 1 January 2027, looking up a recording needs both. Enter them in **Preferences → External services**. The public service is free for non-commercial use.
+
+You can also give fingerprints to the public AcoustID database, which helps others identify rare editions. This is off by default. After an administrator turns on **Suggest tracks to send to AcoustID**, Phémios lists the tracks that have a current fingerprint and a confirmed MusicBrainz recording. Nothing is sent until you review the list, leave out what you want and confirm. A contribution contains the fingerprint, the duration and the MusicBrainz identifier; it becomes public and is linked to your AcoustID account. File names, tags, notes and listening history are never sent. A library on a remote server uses the keys of that server.
 
 ## Tracks excluded from albums
 
