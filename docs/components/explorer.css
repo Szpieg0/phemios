@@ -21,7 +21,7 @@ body {
   border-radius: 10px;
   background: var(--background);
 }
-.component-frame:has(.analysis-page, .recording-identity-host, .tag-editor-page) {
+.component-frame:has(.analysis-page, .recording-identity-host, .tag-editor-page, .dj-layout) {
   max-width: 1290px;
 }
 .recording-identity-host {
