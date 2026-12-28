@@ -341,6 +341,15 @@ export function GlobalSearchPage(props: {
           reply={results()}
           kind={musicKind()}
           busy={read.loading()}
+          elsewhere={
+            kind() === "all" &&
+            (waitingForLists() ||
+              waitingForRadios() ||
+              waitingForPodcasts() ||
+              !!lists.current()?.items.length ||
+              !!radios.current()?.stations.length ||
+              !!podcasts.current()?.items.length)
+          }
           onKind={chooseKind}
           onPage={changePage}
           artwork={(category, item) => (
@@ -365,7 +374,16 @@ export function GlobalSearchPage(props: {
           )}
         />
       </Show>
-      <Show when={(kind() === "all" || kind() === "m3u") && !waitingForLists()}>
+      <Show
+        when={
+          (kind() === "m3u" ||
+            (kind() === "all" &&
+              (!!lists.current()?.items.length ||
+                !!lists.current()?.errors.length ||
+                !!lists.error()))) &&
+          !waitingForLists()
+        }
+      >
         <section class="global-search-group">
           <h2>{t("Listes de lecture M3U")}</h2>
           <Feedback error persistent message={lists.error()} />
@@ -445,7 +463,14 @@ export function GlobalSearchPage(props: {
           </Show>
         </section>
       </Show>
-      <Show when={external() && (kind() === "all" || kind() === "radio") && !waitingForRadios()}>
+      <Show
+        when={
+          external() &&
+          (kind() === "radio" ||
+            (kind() === "all" && (!!radios.current()?.stations.length || !!radios.error()))) &&
+          !waitingForRadios()
+        }
+      >
         <section class="global-search-group">
           <h2>{t("Radios")}</h2>
           <Feedback error persistent message={radios.error()} />
@@ -506,7 +531,12 @@ export function GlobalSearchPage(props: {
         </section>
       </Show>
       <Show
-        when={external() && (kind() === "all" || kind() === "podcasts") && !waitingForPodcasts()}
+        when={
+          external() &&
+          (kind() === "podcasts" ||
+            (kind() === "all" && (!!podcasts.current()?.items.length || !!podcasts.error()))) &&
+          !waitingForPodcasts()
+        }
       >
         <section class="global-search-group">
           <h2>{t("Podcasts")}</h2>

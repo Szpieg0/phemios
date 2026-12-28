@@ -166,3 +166,65 @@ export const Favourites: Story = {
     canvasElement.dataset.searchFavouritesChecked = "passed";
   },
 };
+
+const emptyPage = { items: [], total: 0, offset: 0, limit: 8 };
+export const EmptyKindsAndRelated: Story = {
+  render: () => {
+    const [step, setStep] = createSignal(0);
+    const reply = (): GlobalReply => ({
+      errors: step() === 3 ? ["Serveur · hors ligne"] : [],
+      sources: [
+        {
+          source: "local",
+          groups: {
+            artists: emptyPage,
+            albums:
+              step() === 0
+                ? {
+                    ...emptyPage,
+                    total: 1,
+                    items: [{ ...hit("local"), reference: "release:@phemios/local/one" }],
+                  }
+                : emptyPage,
+            tracks: emptyPage,
+            collections: emptyPage,
+          },
+          ...(step() === 1 ? { related: { artists: [hit("local")] } } : {}),
+        },
+      ],
+    });
+    return (
+      <section class="page result-page global-search-page">
+        <button onClick={() => setStep((value) => value + 1)}>Suivant</button>
+        <GlobalSearchResults
+          reply={reply()}
+          kind="all"
+          busy={false}
+          onKind={() => {}}
+          onPage={() => {}}
+          artwork={(_, item) => <div class="artwork">{item.title}</div>}
+          actions={() => undefined}
+        />
+      </section>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const headings = () => c.queryAllByRole("heading").map((row) => row.textContent);
+    const next = () => userEvent.click(c.getByRole("button", { name: "Suivant" }));
+    // The match comes first: no empty “Artists” block pushes it below the fold.
+    expect(headings()[0]).toBe("Albums");
+    expect(headings()).not.toContain("Artistes");
+    expect(c.queryByText("Aucun résultat.")).toBeNull();
+    await next();
+    expect(headings()).toContain("Résultats proches");
+    expect(c.queryByText("Aucun résultat.")).toBeNull();
+    await next();
+    expect(headings()).toEqual([]);
+    expect(c.getAllByText("Aucun résultat.")).toHaveLength(1);
+    await next();
+    // A library that failed may still hold a match.
+    expect(c.queryByText("Aucun résultat.")).toBeNull();
+    canvasElement.dataset.emptyKindsChecked = "passed";
+  },
+};

@@ -26,9 +26,14 @@ export interface GlobalPage {
   offset: number;
   limit: number;
 }
+export const relatedKinds = ["artists", "albums", "tracks"] as const;
+export type RelatedKind = (typeof relatedKinds)[number];
+/** Results the literal search misses. They are always shown apart from literal ones. */
+export type RelatedHits = Partial<Record<RelatedKind, GlobalHit[]>>;
 export interface SourceSearch {
   source: SourceId;
   groups: Partial<Record<GlobalKind, GlobalPage>>;
+  related?: RelatedHits;
   collectionExpressions?: CollectionExpressions;
 }
 export const collectionResultKinds = ["all", "albums", "artists", "tracks"] as const;
@@ -58,6 +63,52 @@ export interface SearchOwner {
 }
 const text = (v: unknown, max = 16384): v is string =>
   typeof v === "string" && v.length <= max && !/\p{Cc}/u.test(v);
+const identityPrefixes = {
+  artists: "artist:",
+  albums: "release:",
+  tracks: "track:",
+  collections: "",
+  works: "work:",
+  recordings: "recording:",
+  release_groups: "release_group:",
+} as const satisfies Record<GlobalKind, string>;
+function admitHits(category: GlobalKind, items: readonly GlobalHit[], seen: Set<string>) {
+  for (const item of items) {
+    if (!item) throw Error(t("Réponse de recherche Aède invalide."));
+    const identity = category === "collections" ? item.id : item.reference;
+    if (
+      typeof item.title !== "string" ||
+      typeof item.detail !== "string" ||
+      !(item.release === null || (text(item.release) && item.release.startsWith("release:"))) ||
+      !text(identity) ||
+      seen.has(identity) ||
+      (category === "collections"
+        ? !validCollectionId(identity)
+        : !identity.startsWith(identityPrefixes[category]))
+    )
+      throw Error(t("Réponse de recherche Aède invalide."));
+    seen.add(identity);
+  }
+}
+/** Admit related items only for requested kinds, within the limit and never repeating a literal hit. */
+export function parseRelatedHits(
+  raw: unknown,
+  kind: GlobalKind | "all",
+  groups: SourceSearch["groups"],
+  limit: number,
+): RelatedHits {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw))
+    throw Error(t("Réponse de recherche Aède invalide."));
+  const related: RelatedHits = {};
+  for (const [key, items] of Object.entries(raw)) {
+    const category = relatedKinds.find((row) => row === key && (kind === "all" || kind === row));
+    if (!category || !Array.isArray(items) || !items.length || items.length > limit)
+      throw Error(t("Réponse de recherche Aède invalide."));
+    admitHits(category, items, new Set(groups[category]?.items.map((item) => item.reference!)));
+    related[category] = items;
+  }
+  return related;
+}
 /** Admit complete, bounded pages while keeping catalogue and collection identities distinct. */
 export function parseGlobalSearch(
   raw: unknown,
@@ -96,30 +147,7 @@ export function parseGlobalSearch(
       page.items.length !== Math.max(0, Math.min(limit, page.total - offset))
     )
       throw Error(t("Réponse de recherche Aède invalide."));
-    const seen = new Set<string>();
-    for (const item of page.items) {
-      const prefix = {
-        artists: "artist:",
-        albums: "release:",
-        tracks: "track:",
-        collections: "",
-        works: "work:",
-        recordings: "recording:",
-        release_groups: "release_group:",
-      }[category];
-      if (!item) throw Error(t("Réponse de recherche Aède invalide."));
-      const identity = category === "collections" ? item.id : item.reference;
-      if (
-        typeof item.title !== "string" ||
-        typeof item.detail !== "string" ||
-        !(item.release === null || (text(item.release) && item.release.startsWith("release:"))) ||
-        !text(identity) ||
-        seen.has(identity) ||
-        (category === "collections" ? !validCollectionId(identity) : !identity.startsWith(prefix))
-      )
-        throw Error(t("Réponse de recherche Aède invalide."));
-      seen.add(identity);
-    }
+    admitHits(category, page.items, new Set());
     groups[category] = page;
   }
   return groups;
@@ -133,6 +161,8 @@ export async function searchEngines(
     limit: number;
     owners: readonly SearchOwner[];
     offsets?: Partial<Record<SourceId, number>>;
+    /** Suggestions while typing leave out the canonical musical kinds. */
+    withoutMusic?: boolean;
   },
   request: (
     path: string,
@@ -182,7 +212,12 @@ export async function searchEngines(
           throw Error(
             t("Mettez à jour Aède pour rechercher des œuvres, enregistrements et éditions."),
           );
-        const includeMusic = extended && input.kind === "all";
+        const includeMusic = extended && input.kind === "all" && !input.withoutMusic;
+        const includeRelated =
+          offset === 0 &&
+          status.capabilities.includes("global_search_related_v1") &&
+          !collectionSearchInput(input.query) &&
+          (input.kind === "all" || relatedKinds.some((kind) => kind === input.kind));
         const raw = await request(
           "/api/me/v1/global-search",
           {
@@ -191,6 +226,7 @@ export async function searchEngines(
             offset: String(offset),
             limit: String(input.limit),
             ...(includeMusic ? { music: "true" } : {}),
+            ...(includeRelated ? { related: "true" } : {}),
           },
           owner.source,
           owner.session,
@@ -203,8 +239,19 @@ export async function searchEngines(
           input.limit,
           includeMusic,
         );
-        for (const page of Object.values(groups))
-          for (const item of page.items)
+        const related = includeRelated
+          ? parseRelatedHits(
+              (raw as { related?: unknown }).related,
+              input.kind,
+              groups,
+              input.limit,
+            )
+          : {};
+        for (const items of [
+          ...Object.values(groups).map((page) => page.items),
+          ...Object.values(related),
+        ])
+          for (const item of items)
             if (
               (item.reference && referenceSource(item.reference) !== owner.source) ||
               (item.release && referenceSource(item.release) !== owner.source)
@@ -216,6 +263,7 @@ export async function searchEngines(
         result = {
           source: owner.source,
           groups,
+          ...(Object.keys(related).length ? { related } : {}),
           ...(Object.keys(collectionExpressions).length ? { collectionExpressions } : {}),
         };
       } catch (failure) {

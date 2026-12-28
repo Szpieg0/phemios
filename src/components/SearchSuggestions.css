@@ -1,0 +1,81 @@
+.search:has(> .search-suggestions) {
+  position: relative;
+}
+.search-suggestions {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline: -1px;
+  z-index: 30;
+  max-block-size: min(70dvh, 620px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 35%);
+}
+.search-suggestion-heading,
+.search-suggestion-near {
+  display: block;
+  padding: 8px 8px 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.search-suggestion-near {
+  margin-block-start: 6px;
+  border-block-start: 1px solid var(--border);
+  color: var(--text);
+}
+.search-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.search-suggestion:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.search-suggestion[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.search-suggestion-artwork {
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+}
+.search-suggestion-artwork .artwork {
+  inline-size: 36px;
+  block-size: 36px;
+  min-block-size: 0;
+}
+.search-suggestion-text {
+  display: grid;
+  min-inline-size: 0;
+}
+.search-suggestion-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-suggestion-text > small {
+  color: var(--muted);
+}
+.search-suggestion-all {
+  margin-block-start: 6px;
+  color: var(--accent);
+}
+.search-suggestion-empty {
+  margin: 0;
+  padding: 8px;
+  color: var(--muted);
+}

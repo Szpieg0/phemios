@@ -51,7 +51,7 @@ import { createRecognition } from "./navigation/recognition";
 import { songRecognitionEnabled } from "./library/track-recognition";
 import { RecognitionButton } from "./components/RecognitionButton";
 import { RecognitionPage } from "./views/RecognitionPage";
-import { CatalogSearch } from "./components/CatalogSearch";
+import { GlobalSearchField } from "./components/GlobalSearchField";
 import { searchContext } from "./navigation/search-context";
 import { HomeHeaderAvatar } from "./components/HomeHeaderAvatar";
 import { BrandWordmark } from "./components/BrandWordmark";
@@ -831,8 +831,9 @@ function AppContent(props: { onStartupReady?: (() => void) | undefined; freshLog
         <a class="wordmark" href="#/home" aria-label={t("Accueil")}>
           <BrandWordmark />
         </a>
-        <CatalogSearch
+        <GlobalSearchField
           inputRef={(input) => (globalSearchField = input)}
+          onNavigate={navigation.navigate}
           value={globalQuery()}
           onInput={setGlobalQuery}
           onSearch={(value) => {

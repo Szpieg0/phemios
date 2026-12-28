@@ -297,3 +297,46 @@ it("retains the engine's musical collection rule without interpreting it in the 
   expect(reply.errors).toEqual([]);
   expect(reply.sources[0]?.collectionExpressions).toEqual({ tracks: expression });
 });
+
+it("asks a capable engine for related results and keeps them apart from literal ones", async () => {
+  const near = {
+    reference: "artist:@phemios/local/needles",
+    title: "Needles",
+    detail: "",
+    release: null,
+  };
+  const search = async (capabilities: string[], related: unknown, offset = 0) => {
+    const sent: Record<string, string>[] = [];
+    const reply = await searchEngines(
+      {
+        query: "needle",
+        kind: "artists",
+        offset,
+        limit: 8,
+        owners: [{ source: "local", session: owner }],
+      },
+      async (path, query) => {
+        if (path.endsWith("status")) return { capabilities };
+        sent.push(query);
+        return { ...page(offset), related };
+      },
+      () => true,
+    );
+    return { sent: sent[0]!, reply };
+  };
+  const capable = ["global_search_v1", "global_search_related_v1"];
+  const found = await search(capable, { artists: [near] });
+  expect(found.sent.related).toBe("true");
+  expect(found.reply.sources[0]?.related).toEqual({ artists: [near] });
+  expect(found.reply.sources[0]?.groups.artists?.total).toBe(1);
+  // An older engine refuses unknown parameters; later pages never repeat the list.
+  expect((await search(["global_search_v1"], undefined)).sent.related).toBeUndefined();
+  expect((await search(capable, undefined, 8)).sent.related).toBeUndefined();
+  for (const broken of [
+    undefined,
+    { albums: [near] },
+    { artists: [page().groups.artists.items[0]] },
+    { artists: [{ ...near, reference: "track:@phemios/local/needles" }] },
+  ])
+    expect((await search(capable, broken)).reply.errors).toHaveLength(1);
+});

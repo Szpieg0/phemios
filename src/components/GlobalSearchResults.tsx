@@ -1,7 +1,7 @@
 import { For, Show, type JSX } from "solid-js";
 import {
   globalKinds,
-  isMusicSearchKind,
+  relatedKinds,
   type GlobalKind,
   type GlobalHit,
   type GlobalReply,
@@ -29,6 +29,8 @@ export function GlobalSearchResults(props: {
   reply?: GlobalReply | undefined;
   kind: GlobalKind | "all";
   busy: boolean;
+  /** Playlists, radio stations or podcasts matched, so the page is not empty. */
+  elsewhere?: boolean | undefined;
   onKind: (kind: GlobalKind) => void;
   onPage: (source: SourceId, offset: number) => void;
   artwork: (kind: GlobalKind, item: GlobalHit) => JSX.Element;
@@ -42,16 +44,41 @@ export function GlobalSearchResults(props: {
     () => props.reply?.sources ?? [],
     (row) => row.source,
   );
+  const card = (category: GlobalKind, item: () => GlobalHit, source: SourceId) => (
+    <AlbumCardView
+      href={href(category, item(), source)}
+      title={item().title}
+      year={item().detail}
+      artwork={props.artwork(category, item())}
+      actions={props.actions(category, item(), source)}
+      details={<RelationsEntry reference={item().reference} compact />}
+    />
+  );
+  const related = () =>
+    relatedKinds.flatMap((category) => {
+      const rows = (props.reply?.sources ?? []).flatMap((row) =>
+        (row.related?.[category] ?? []).map((item) => ({ item, source: row.source })),
+      );
+      return rows.length ? [{ category, rows }] : [];
+    });
+  const found = (category: GlobalKind) =>
+    !!props.reply?.sources.some((row) => row.groups[category]?.total);
+  // Every library answered and none has a match: only then is “no results” a fact.
+  const nothing = () =>
+    !props.busy &&
+    !props.elsewhere &&
+    !!props.reply?.sources.length &&
+    !props.reply.errors.length &&
+    !globalKinds.some(found) &&
+    !related().length;
   return (
     <>
-      {" "}
+      <Show when={nothing()}>
+        <EmptyState icon="search">{t("Aucun résultat.")}</EmptyState>
+      </Show>
       <For
         each={globalKinds.filter(
-          (category) =>
-            props.kind === category ||
-            (props.kind === "all" &&
-              (!isMusicSearchKind(category) ||
-                props.reply?.sources.some((row) => row.groups[category]))),
+          (category) => found(category) && (props.kind === category || props.kind === "all"),
         )}
       >
         {(category) => (
@@ -79,7 +106,7 @@ export function GlobalSearchResults(props: {
                   (item) => (category === "collections" ? item.id! : item.reference!),
                 );
                 return (
-                  <Show when={page()}>
+                  <Show when={page()?.total ? page() : undefined}>
                     {(admitted) => (
                       <div class="global-search-source">
                         <div class="global-search-source-heading">
@@ -88,19 +115,7 @@ export function GlobalSearchResults(props: {
                         </div>
                         <div class="album-grid">
                           <For each={results.keys()}>
-                            {(key) => {
-                              const item = results.row(key);
-                              return (
-                                <AlbumCardView
-                                  href={href(category, item(), source)}
-                                  title={item().title}
-                                  year={item().detail}
-                                  artwork={props.artwork(category, item())}
-                                  actions={props.actions(category, item(), source)}
-                                  details={<RelationsEntry reference={item().reference} compact />}
-                                />
-                              );
-                            }}
+                            {(key) => card(category, results.row(key), source)}
                           </For>
                         </div>
                         <Show when={props.kind !== "all" && admitted().total > 50}>
@@ -113,9 +128,6 @@ export function GlobalSearchResults(props: {
                             onOffset={(value) => props.onPage(source, value)}
                           />
                         </Show>
-                        <Show when={!admitted().total}>
-                          <EmptyState icon="search">{t("Aucun résultat.")}</EmptyState>
-                        </Show>
                       </div>
                     )}
                   </Show>
@@ -125,6 +137,26 @@ export function GlobalSearchResults(props: {
           </section>
         )}
       </For>
+      <Show when={related().length}>
+        <section class="global-search-group" aria-label={t("Résultats proches")}>
+          <h2>{t("Résultats proches")}</h2>
+          <p class="muted">
+            {t("Les mêmes mots dans un autre ordre, ou une orthographe voisine.")}
+          </p>
+          <For each={related()}>
+            {(group) => (
+              <div class="global-search-source">
+                <h3>{t(labels[group.category])}</h3>
+                <div class="album-grid">
+                  <For each={group.rows}>
+                    {(row) => card(group.category, () => row.item, row.source)}
+                  </For>
+                </div>
+              </div>
+            )}
+          </For>
+        </section>
+      </Show>
     </>
   );
 }
