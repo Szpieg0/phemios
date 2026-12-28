@@ -447,9 +447,6 @@ async fn aede_request_inner(
                             .fetch_keys()?
                     };
                     if let Some(keys) = keys.as_object_mut() {
-                        if logo_search {
-                            keys.remove("acoustid");
-                        }
                         if logo_search || origin != phemios_core::federation::Source::Local {
                             keys.remove("acoustid_user");
                         }

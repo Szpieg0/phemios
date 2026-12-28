@@ -28,7 +28,7 @@ In **Preferences → External sources**, select the libraries and choose **Compu
 
 ## AcoustID identification
 
-From January 1, 2027, AcoustID needs an application key and a personal user key for fingerprint lookups. In **Settings → External sources**, save each key in its own AcoustID field. Find your existing personal key in your [AcoustID account](https://acoustid.org/api-key). Phémios stores the keys in its private local configuration. For a remote library, configure them on its Aède server.
+In **Settings → External sources**, save your **AcoustID user key**. Find your existing personal key in your [AcoustID account](https://acoustid.org/api-key). AcoustID requires it for lookups from January 1, 2027. Phémios stores it in its private local configuration and the bundled Aède engine supplies the application key. For a remote library, configure both keys on its Aède server.
 
 When you request an identification, AcoustID receives the two keys, the fingerprint and the duration. The audio file stays on your machine.
 

@@ -11,11 +11,7 @@ pub fn attach_service_keys(body: &mut Value, keys: &Value, status: &Value) -> Re
     let acoustid_lookup = request.get("identify") == Some(&Value::Bool(true))
         || request.get("operation").and_then(Value::as_str) == Some("analyze");
     let mut shared = json!({});
-    for (stored, wire) in [
-        ("fanart", "fanarttv"),
-        ("acoustid", "acoustid"),
-        ("acoustid_user", "acoustid_user"),
-    ] {
+    for (stored, wire) in [("fanart", "fanarttv"), ("acoustid_user", "acoustid_user")] {
         if stored == "acoustid_user" && !acoustid_lookup {
             continue;
         }

@@ -10,10 +10,7 @@ fn app_keys_apply_to_each_job_without_copying_the_local_principal_or_other_secre
             &json!({"capabilities":["fetch_service_keys"]}),
         )
         .unwrap();
-        assert_eq!(
-            body["service_keys"],
-            json!({"fanarttv":"fictional-key","acoustid":"another-key"})
-        );
+        assert_eq!(body["service_keys"], json!({"fanarttv":"fictional-key"}));
         assert_eq!(body["targets"], json!(["Signal"]));
         assert!(!body.to_string().contains("never-send"));
     }
@@ -95,7 +92,7 @@ fn the_acoustid_user_key_only_reaches_a_lookup_on_a_compatible_engine() {
         assert!(attach_service_keys(&mut body, &keys, &legacy).is_err());
         assert_eq!(body, lookup);
         attach_service_keys(&mut body, &keys, &current).unwrap();
-        assert_eq!(body["service_keys"]["acoustid"], "fictional-app-key");
+        assert!(body["service_keys"].get("acoustid").is_none());
         assert_eq!(body["service_keys"]["acoustid_user"], "fictional-user-key");
     }
     for mut unrelated in [
@@ -104,6 +101,6 @@ fn the_acoustid_user_key_only_reaches_a_lookup_on_a_compatible_engine() {
         json!({"preview":true,"reference":"artist:example"}),
     ] {
         attach_service_keys(&mut unrelated, &keys, &legacy).unwrap();
-        assert!(unrelated["service_keys"].get("acoustid_user").is_none());
+        assert!(unrelated.get("service_keys").is_none());
     }
 }

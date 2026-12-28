@@ -28,7 +28,7 @@ Dans **Préférences → Sources externes**, sélectionnez les bibliothèques et
 
 ## Identification AcoustID
 
-À partir du 1er janvier 2027, AcoustID exige une clé d’application et une clé utilisateur personnelle pour rechercher une empreinte. Dans **Paramètres → Sources externes**, enregistrez chaque clé dans son champ AcoustID. Votre clé personnelle existante est disponible sur [votre compte AcoustID](https://acoustid.org/api-key). Phémios conserve les clés dans sa configuration locale privée. Pour une bibliothèque distante, configurez-les sur son serveur Aède.
+Dans **Paramètres → Sources externes**, enregistrez votre **Clé utilisateur AcoustID**. Votre clé personnelle existante est disponible sur [votre compte AcoustID](https://acoustid.org/api-key). AcoustID l’exige pour les recherches à partir du 1er janvier 2027. Phémios la conserve dans sa configuration locale privée et le moteur Aède embarqué fournit la clé d’application. Pour une bibliothèque distante, configurez les deux clés sur son serveur Aède.
 
 Quand vous demandez une identification, AcoustID reçoit les deux clés, l’empreinte et la durée. Le fichier audio reste sur votre machine.
 

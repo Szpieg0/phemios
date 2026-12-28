@@ -131,13 +131,13 @@ pub(super) fn request_failure(
     }
     if path == "/api/admin/v1/file-tags/identify" {
         match code {
-            Some("file_tags_acoustid_key_required") => return "Configurez la clé d’application AcoustID dans Préférences → Sources externes (ou sur le serveur Aède utilisé).".into(),
+            Some("file_tags_acoustid_key_required") => return "Le moteur Aède utilisé n’a pas de clé d’application AcoustID. Mettez à jour le moteur local ou vérifiez la configuration du serveur Aède.".into(),
             Some("file_tags_fpcalc_required") => return "Installez Chromaprint (fpcalc) sur la machine qui exécute Aède pour calculer l’empreinte sonore.".into(),
             Some("file_tags_fingerprint_failed") => return "Chromaprint n’a pas pu analyser ce fichier : vérifiez le format, sa durée et son accès. Aucun fichier n’a été modifié.".into(),
             Some("file_tags_acoustid_unavailable") => return "Impossible de joindre AcoustID. Réessayez la recherche plus tard ; les fichiers restent inchangés.".into(),
             Some("file_tags_musicbrainz_unavailable") => return "Impossible de récupérer les éditions MusicBrainz. Réessayez plus tard.".into(),
             Some("file_tags_acoustid_refused") => return "AcoustID a refusé la recherche. Vérifiez les deux clés configurées.".into(),
-            Some("file_tags_acoustid_application_key_invalid") => return "AcoustID refuse la clé d’application. Vérifiez celle configurée dans Paramètres → Sources externes ou sur le serveur Aède utilisé.".into(),
+            Some("file_tags_acoustid_application_key_invalid") => return "AcoustID refuse la clé d’application du moteur Aède utilisé. Mettez à jour le moteur local ou vérifiez la configuration du serveur Aède.".into(),
             Some("file_tags_acoustid_user_key_invalid") => return "AcoustID refuse la clé utilisateur. Vérifiez celle affichée sur votre compte AcoustID et renseignez-la dans Paramètres → Sources externes ou sur le serveur Aède utilisé.".into(),
             Some("file_tags_acoustid_user_key_required") => return "AcoustID exige la clé utilisateur. Renseignez-la dans Paramètres → Sources externes ou sur le serveur Aède utilisé.".into(),
             _ => {},
