@@ -26,6 +26,12 @@ Pour retirer une suggestion, sélectionnez sa ligne puis **Supprimer l’étique
 
 Dans **Préférences → Sources externes**, sélectionnez les bibliothèques et cliquez sur **Calculer les empreintes Chromaprint** avec un compte administrateur Aède. La barre de progression indique les fichiers traités et les échecs par bibliothèque. Le calcul conserve les empreintes existantes et requiert `fpcalc` ou FFmpeg avec le support Chromaprint sur la machine qui héberge Aède. Il n’envoie aucune donnée à AcoustID.
 
+## Identification AcoustID
+
+À partir du 1er janvier 2027, AcoustID exige une clé d’application et une clé utilisateur personnelle pour rechercher une empreinte. Dans **Paramètres → Sources externes**, enregistrez chaque clé dans son champ AcoustID. Votre clé personnelle existante est disponible sur [votre compte AcoustID](https://acoustid.org/api-key). Phémios conserve les clés dans sa configuration locale privée. Pour une bibliothèque distante, configurez-les sur son serveur Aède.
+
+Quand vous demandez une identification, AcoustID reçoit les deux clés, l’empreinte et la durée. Le fichier audio reste sur votre machine.
+
 ## Pistes exclues des albums
 
 L’onglet **Pistes exclues** retrouve les morceaux décochés dans les albums de la bibliothèque choisie, pour le compte connecté. Recochez une piste pour la réinclure dans la lecture de son album et les ajouts groupés. Les liens permettent d’ouvrir la piste ou l’album ; les résultats sont paginés par 50. **Actualiser** recharge les exclusions du compte.

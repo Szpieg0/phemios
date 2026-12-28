@@ -450,6 +450,9 @@ async fn aede_request_inner(
                         if logo_search {
                             keys.remove("acoustid");
                         }
+                        if logo_search || origin != phemios_core::federation::Source::Local {
+                            keys.remove("acoustid_user");
+                        }
                         if acoustic {
                             keys.remove("fanart");
                         }

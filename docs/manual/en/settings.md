@@ -26,6 +26,12 @@ To remove a suggestion, select its row and choose **Remove the selected tag from
 
 In **Preferences → External sources**, select the libraries and choose **Compute Chromaprint fingerprints** with an Aède administrator account. Progress shows processed files and failures for each library. Aède keeps existing fingerprints and requires `fpcalc` or FFmpeg with Chromaprint support on its host machine. The calculation sends no data to AcoustID.
 
+## AcoustID identification
+
+From January 1, 2027, AcoustID needs an application key and a personal user key for fingerprint lookups. In **Settings → External sources**, save each key in its own AcoustID field. Find your existing personal key in your [AcoustID account](https://acoustid.org/api-key). Phémios stores the keys in its private local configuration. For a remote library, configure them on its Aède server.
+
+When you request an identification, AcoustID receives the two keys, the fingerprint and the duration. The audio file stays on your machine.
+
 ## Tracks excluded from albums
 
 The **Excluded tracks** tab lists unchecked album tracks in the selected library for the connected account. Check a track to include it again in its album playback and bulk additions. Links open its track or album page; results are paged by 50. **Refresh** reloads the account’s omissions.

@@ -83,3 +83,27 @@ fn discogs_credentials_are_attached_only_to_supported_explicit_label_images() {
     attach_discogs_token(&mut without_token, None, &json!({})).unwrap();
     assert_eq!(without_token, original);
 }
+
+#[test]
+fn the_acoustid_user_key_only_reaches_a_lookup_on_a_compatible_engine() {
+    let keys = json!({"acoustid":"fictional-app-key","acoustid_user":"fictional-user-key"});
+    let legacy = json!({"capabilities":["fetch_service_keys"]});
+    let current = json!({"capabilities":["fetch_service_keys","acoustid_user_key_v1"]});
+
+    for lookup in [json!({"identify":true}), json!({"operation":"analyze"})] {
+        let mut body = lookup.clone();
+        assert!(attach_service_keys(&mut body, &keys, &legacy).is_err());
+        assert_eq!(body, lookup);
+        attach_service_keys(&mut body, &keys, &current).unwrap();
+        assert_eq!(body["service_keys"]["acoustid"], "fictional-app-key");
+        assert_eq!(body["service_keys"]["acoustid_user"], "fictional-user-key");
+    }
+    for mut unrelated in [
+        json!({"covers":true}),
+        json!({"operation":"editions"}),
+        json!({"preview":true,"reference":"artist:example"}),
+    ] {
+        attach_service_keys(&mut unrelated, &keys, &legacy).unwrap();
+        assert!(unrelated["service_keys"].get("acoustid_user").is_none());
+    }
+}

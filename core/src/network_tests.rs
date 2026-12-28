@@ -1554,6 +1554,18 @@ fn identification_failures_explain_missing_tools_and_credentials_without_echoing
         ("file_tags_fpcalc_required", "Chromaprint"),
         ("file_tags_acoustid_key_required", "application"),
         ("file_tags_acoustid_refused", "refusé"),
+        (
+            "file_tags_acoustid_application_key_invalid",
+            "refuse la clé d’application",
+        ),
+        (
+            "file_tags_acoustid_user_key_invalid",
+            "refuse la clé utilisateur",
+        ),
+        (
+            "file_tags_acoustid_user_key_required",
+            "exige la clé utilisateur",
+        ),
         ("file_tags_fingerprint_failed", "analyser"),
         ("file_tags_acoustid_unavailable", "joindre"),
     ] {
