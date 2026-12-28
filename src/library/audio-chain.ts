@@ -26,6 +26,8 @@ export const effectNames: Record<string, string> = {
   filter_transition: "Transition des filtres",
   album_correction: "Correction propre à l’album",
   crossfade: "Fondu entre pistes",
+  vinyl: "Ambiance vinyle",
+  fm: "Ambiance radio FM",
   channel_mapping: "Adaptation des canaux",
   tone: "Graves / aigus",
   gain: "Gain source",

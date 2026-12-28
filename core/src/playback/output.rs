@@ -18,6 +18,7 @@ pub(super) struct Signals {
     #[cfg(target_os = "macos")]
     pub airplay: crate::airplay_pcm::Route,
     pub sleep: super::sleep::SleepSignals,
+    pub ambience: super::ambience::Control,
     next_output: AtomicU64,
     pub volume: Arc<AtomicU64>,
     pub ramp_ms: AtomicU32,
@@ -51,6 +52,7 @@ impl Signals {
             #[cfg(target_os = "macos")]
             airplay: Default::default(),
             sleep: Default::default(),
+            ambience: Default::default(),
             next_output: AtomicU64::new(1),
             processed: AtomicBool::new(false),
             short_prefill: AtomicBool::new(false),

@@ -33,6 +33,7 @@ import ArrowDownWideNarrow from "lucide-solid/icons/arrow-down-wide-narrow";
 import ArrowLeft from "lucide-solid/icons/arrow-left";
 import ArrowRight from "lucide-solid/icons/arrow-right";
 import ArrowUp from "lucide-solid/icons/arrow-up";
+import Headphones from "lucide-solid/icons/headphones";
 import AudioWaveform from "lucide-solid/icons/audio-waveform";
 import Bold from "lucide-solid/icons/bold";
 import BookOpen from "lucide-solid/icons/book-open";
@@ -149,6 +150,7 @@ const symbols = new Map<string, LucideIcon>(
     airplay: Airplay,
     cast: Cast,
     dsp: CircleGauge,
+    ambience: Headphones,
     ipod: Smartphone,
     "ipod-nano": RectangleVertical,
     "ipod-touch": Smartphone,

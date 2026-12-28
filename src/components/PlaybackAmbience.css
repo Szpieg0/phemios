@@ -1,0 +1,120 @@
+.ambience-control {
+  display: flex;
+}
+.ambience-control > button:is(.ambience-active, [aria-expanded="true"]) {
+  color: var(--accent);
+}
+.ambience-panel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--control-gap));
+  inset-inline-end: 0;
+  inline-size: min(320px, 100%);
+  max-block-size: min(65dvh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 12px 32px var(--overlay-shadow);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.ambience-heading,
+.ambience-level > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap);
+}
+.ambience-heading h2 {
+  font-size: 16px;
+  margin: 0;
+}
+.ambience-panel fieldset {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--compact-control-gap);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.ambience-panel fieldset label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  padding: 10px 2px;
+  text-align: center;
+  cursor: pointer;
+}
+.ambience-panel fieldset input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  cursor: inherit;
+  opacity: 0;
+}
+.ambience-panel fieldset label:has(:checked) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface-raised);
+}
+.ambience-panel fieldset:enabled label:hover {
+  background: var(--surface-raised);
+}
+.ambience-panel fieldset label:has(:focus-visible),
+.ambience-level input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ambience-panel fieldset:disabled,
+.ambience-level:has(:disabled) {
+  opacity: 0.55;
+}
+.ambience-panel fieldset:disabled label {
+  cursor: default;
+}
+.ambience-level {
+  min-inline-size: 0;
+}
+.ambience-level input {
+  inline-size: 100%;
+  margin: 6px 0 0;
+  accent-color: var(--accent);
+}
+.ambience-level output {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ambience-panel p {
+  margin: 0;
+  line-height: 1.45;
+}
+.ambience-panel [role="alert"] {
+  color: var(--error);
+}
+@container playback-main (min-width: 341px) {
+  .playback-main:has(.ambience-control) .playback-track-header {
+    padding-inline-end: 148px;
+  }
+}
+@container playback-main (max-width: 266px) {
+  .ambience-panel fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ambience-panel fieldset label {
+    display: flex;
+    gap: 10px;
+    padding: 6px 10px;
+  }
+}

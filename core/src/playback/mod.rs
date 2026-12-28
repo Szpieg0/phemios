@@ -1,5 +1,6 @@
 //! Native consumed-frame PCM client for Aède's authenticated playback contract.
 mod actor;
+mod ambience;
 mod cd;
 mod cd_authority;
 mod cd_reader;
@@ -697,6 +698,9 @@ impl Player {
     pub fn control(&self, action: &str, value: Value) -> Result<(), String> {
         if action == "resume" {
             self.suspend_media()?;
+        }
+        if action == "ambience" {
+            return self.signals.ambience.set(value);
         }
         if action == "sleep_fade" {
             if value.as_u64() != Some(10_000)

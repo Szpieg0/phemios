@@ -189,3 +189,12 @@ it("requires network preparation and owned delivery evidence rather than local i
     "Fichier d’origine · DSP contourné",
   );
 });
+
+it.each(["fm", "vinyl"])("recognizes %s as audible catalogue processing", (effect) => {
+  const chain = chainFixture();
+  chain.effects = [effect];
+  expect(parseAudioChain(chain)?.effects).toEqual([effect]);
+  expect(chainLabel(observeAudio({ audio_chain: chain, status: "playing" }, "local"))).toBe(
+    "DSP 64 bits · actif",
+  );
+});

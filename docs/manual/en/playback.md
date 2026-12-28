@@ -36,6 +36,16 @@ In the same section, expand **Search AutoEq profiles**. Enter a model name (spac
 
 Select the exact measurement variant, then Download and preview correction. Only the chosen public parametric file is fetched; cached selections need no connection. A loaded convolution requires explicit combination consent. Inspect the curves, global preamp and retained source/revision before Apply to playback. Neither searching nor downloading applies a correction or saves over a named preset. Unsupported controls and network/cache failures retain the previous draft; a failed search does not prevent applying an otherwise valid draft.
 
+## Sound effects
+
+In the desktop **Playback** view, click the headphones at the top right. If DSP is off, select **Enable DSP mode**. Choose **Vinyl** for surface noise and crackle or **FM radio** for static and changing reception.
+
+Adjust **Intensity** during playback. At 0% the effect is silent. Choose **None** to turn it off and keep the level for later. Phémios remembers both settings on this device. The effect follows volume and pause controls.
+
+Phémios raises the effect during dense passages and eases it back when the music gets quieter. Vinyl crackles occasionally gather in clusters, like worn patches on a record. In FM mode, hiss, static and whistles vary with simulated reception. The effect continues to evolve across tracks.
+
+These effects apply to library tracks played through local DSP. Source files stay intact. Physical CDs, integer PCM, DoP, HQPlayer and network players receiving the original file use separate output paths.
+
 ## Gapless playback
 
 In the desktop App, library queues preload the next track and retain a continuous audio output on compatible formats and outputs. Tracks can follow one another without added silence, including in Without DSP mode. Gapless playback does not mix two tracks: crossfade is a separate setting.

@@ -1,3 +1,4 @@
+import { createPlaybackAmbience } from "./playback-ambience";
 import { createOutputProfiles } from "./output-profiles";
 import { outputRoute, type ListeningPolicy } from "./output-profile-store";
 import { hasCustomDspSettings } from "./playback-profile";
@@ -85,6 +86,7 @@ export function createPlayback(
   },
 ) {
   const nativeReady = () => localCd?.native() === true;
+  const ambience = createPlaybackAmbience();
   const outputReady = () => ready() || nativeReady();
   const isCd = () => state().source === "cd" || !!cdReference(selection()[0]?.reference ?? "");
   const [state, setState] = createSignal(idlePlayback),
@@ -227,6 +229,8 @@ export function createPlayback(
     }
     if (nativeReady() && !isCd()) {
       await writeDsp.settled();
+      if (epoch !== generation) return;
+      await ambience.prepare();
       if (epoch !== generation) return;
       await writeAlacLayout.settled();
       if (epoch !== generation) return;
@@ -2399,6 +2403,7 @@ export function createPlayback(
   restoreOutputChoice();
   return {
     outputProfiles: listeningProfiles,
+    ambience,
     pauseForHandoff,
     isCd,
     setDiscTarget,

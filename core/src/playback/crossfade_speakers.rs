@@ -62,6 +62,7 @@ impl Mixer<'_> {
             .processed
             .store(self.post.is_some(), Ordering::Release);
         output.admit_presentation_precision(layout, format.source_bits())?;
+        self.ambience = super::super::ambience::Ambience::new(output.rate);
         self.output = output;
         self.speakers_admitted = true;
         Ok(())
