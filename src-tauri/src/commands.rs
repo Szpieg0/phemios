@@ -52,6 +52,7 @@ pub(crate) fn runtime_info() -> Result<RuntimeInfo, String> {
             "audio_chain_diagnostic_v1",
             "support_host_v1",
             "library_tools_v1",
+            "disc_names_v1",
             "account_backup_v1",
             "library_integrity_v1",
             "library_maintenance_v1",

@@ -1,4 +1,5 @@
-import { discLabel, hasProgrammes, missingAlbumArtist } from "../library/album-credit";
+import { DiscNamesEditor } from "./DiscNamesEditor";
+import { discLabel, hasProgrammes, isDisc, missingAlbumArtist } from "../library/album-credit";
 import { AlbumPreferredEdition } from "../components/AlbumPreferredEdition";
 import { AlbumDspIndicator } from "../components/AlbumDspIndicator";
 import { AlbumEac } from "./AlbumEac";
@@ -405,6 +406,9 @@ export function AlbumPage(props: {
       </section>
       <div class="catalogue-maintenance">
         <AlbumEac reference={props.album.reference} />
+        <Show when={isDisc(props.album.audioFormats)}>
+          <DiscNamesEditor reference={props.album.reference} />
+        </Show>
         <CreditEditor
           reference={props.album.reference}
           onSaved={() => albumRead.refetchAfterWrite()}

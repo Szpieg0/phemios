@@ -5941,5 +5941,13 @@
   "ID MusicBrainz absent : la recherche de logo n’est pas possible.": "No MusicBrainz ID, so logos cannot be searched.",
   "Résumé": "Summary",
   "Tag": "Tag",
-  "Ce disque ou cette vidéo ne nomme pas la piste. C’est courant. Pour la nommer, utilisez la page de l’album pour un disque ou l’éditeur de tags pour une vidéo.": "This disc or video does not name the track. That is common. To name it, use the album page for a disc or the Tag editor for a video."
+  "Ce disque ou cette vidéo ne nomme pas la piste. C’est courant. Pour la nommer, utilisez la page de l’album pour un disque ou l’éditeur de tags pour une vidéo.": "This disc or video does not name the track. That is common. To name it, use the album page for a disc or the Tag editor for a video.",
+  "Nommer les pistes du disque": "Name the disc’s tracks",
+  "Ces noms sont enregistrés dans Aède, jamais sur le disque. Laissez un champ vide pour garder le nom lu sur le disque.": "These names are saved in Aède, never on the disc. Leave a field empty to keep the name read from the disc.",
+  "Titre de la piste {0}": "Title of track {0}",
+  "Un nom est trop long.": "A name is too long.",
+  "Enregistrer et scanner": "Save and scan",
+  "Noms enregistrés. Après le scan, retrouvez cet album sous son nouveau nom dans Albums.": "Names saved. After the scan, you will find this album under its new name in Albums.",
+  "Noms enregistrés, mais le scan n’a pas démarré : {0}": "Names saved, but the scan did not start: {0}",
+  "Saisissez une année à quatre chiffres.": "Enter a four-digit year."
 }
