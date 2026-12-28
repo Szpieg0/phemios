@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { publicMediaAddress } from "./platform/public-media-address";
 /** Public HTTPS only, no account token/cookies/referrer, no redirect to another authority.
  * CORS remains enforced by the browser. Never use an anonymous third-party proxy.
@@ -9,7 +10,7 @@ export async function publicBytes(
 ): Promise<Uint8Array<ArrayBuffer>> {
   const url = publicMediaAddress(address, 8192);
   if (!url || url.protocol !== "https:" || url.port)
-    throw new Error("Une adresse publique HTTPS est nécessaire dans le navigateur.");
+    throw new Error(t("Une adresse publique HTTPS est nécessaire dans le navigateur."));
   try {
     const combined = signal
       ? AbortSignal.any([signal, AbortSignal.timeout(limit > 8 * 1024 * 1024 ? 60000 : 15000)])
@@ -24,16 +25,18 @@ export async function publicBytes(
     if (combined.aborted || !response.ok) {
       void response.body?.cancel().catch(() => {});
       combined.throwIfAborted();
-      throw new Error(`Service indisponible (HTTP ${response.status}).`);
+      throw new Error(t("Service indisponible (HTTP {0}).", response.status));
     }
     const bytes = await boundedBody(response, limit);
     combined.throwIfAborted();
     return bytes;
   } catch (failure) {
-    if (signal?.aborted) throw new Error("Action annulée.");
+    if (signal?.aborted) throw new Error(t("Action annulée."));
     if (failure instanceof TypeError)
       throw new Error(
-        "Ce service refuse l’accès du navigateur (CORS, redirection ou réseau). Utilisez son adresse HTTPS directe ou l’application desktop.",
+        t(
+          "Ce service refuse l’accès du navigateur (CORS, redirection ou réseau). Utilisez son adresse HTTPS directe ou l’application desktop.",
+        ),
       );
     throw failure;
   }
@@ -63,10 +66,10 @@ export async function boundedBody(
   const declared = response.headers.get("content-length");
   if (declared && (!/^\d+$/.test(declared) || Number(declared) > limit)) {
     await response.body?.cancel();
-    throw new Error("Réponse Web trop volumineuse.");
+    throw new Error(t("Réponse Web trop volumineuse."));
   }
   const reader = response.body?.getReader();
-  if (!reader) throw new Error("Réponse Web vide.");
+  if (!reader) throw new Error(t("Réponse Web vide."));
   const chunks: Uint8Array[] = [];
   let size = 0;
   try {
@@ -74,7 +77,7 @@ export async function boundedBody(
       const row = await reader.read();
       if (row.done) break;
       size += row.value.length;
-      if (size > limit) throw new Error("Réponse Web trop volumineuse.");
+      if (size > limit) throw new Error(t("Réponse Web trop volumineuse."));
       chunks.push(row.value);
     }
   } catch (error) {

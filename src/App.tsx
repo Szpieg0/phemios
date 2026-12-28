@@ -19,11 +19,11 @@ import { MusicEntityPage } from "./views/MusicEntityPage";
 import {
   listenDiagnosticFaults,
   listenForMediaKeys,
-  menuLanguageSupported,
+  nativeLanguageSupported,
   publishMediaKeys,
-  publishMenuLanguage,
+  publishNativeLanguage,
 } from "./platform/desktop";
-import { followMenuLanguage } from "./library/menu-language";
+import { followNativeLanguage } from "./library/native-language";
 import { catalogAlbumEditions } from "./library/group-album-editions";
 import { TelevisionHost } from "./presentation/TelevisionHost";
 import { ViewSessionProvider, useViewSession } from "./navigation/ViewSession";
@@ -131,7 +131,7 @@ import { createPlaybackArtwork, playbackDisplay } from "./library/playback-displ
 /** Native application shell, also rendered with offline fixtures by development tools. */
 export function App(props: { onStartupReady?: (() => void) | undefined } = {}) {
   onCleanup(listenDiagnosticFaults());
-  followMenuLanguage({ supported: menuLanguageSupported, publish: publishMenuLanguage });
+  followNativeLanguage({ supported: nativeLanguageSupported, publish: publishNativeLanguage });
   const library = useLibrary();
   const lifetime = createLoginViews(library.session);
   return (

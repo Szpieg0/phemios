@@ -27,6 +27,7 @@ mod encyclopedia;
 mod exports;
 mod hqplayer;
 mod hqplayer_state;
+mod language;
 mod library_documents;
 mod library_folders;
 mod listenbrainz;
@@ -162,7 +163,7 @@ pub fn run() -> Result<(), tauri::Error> {
                         tauri::WebviewUrl::External(initial),
                     )
                     .window_features(features)
-                    .title("Phémios · Lecture TV")
+                    .title(language::text("Phémios · Lecture TV", "Phémios · TV playback"))
                     .inner_size(1280.0, 720.0)
                     .decorations(false)
                     .resizable(false)
@@ -274,8 +275,7 @@ pub fn run() -> Result<(), tauri::Error> {
             media_keys::media_keys_listen,
             #[cfg(target_os = "macos")]
             media_keys::media_keys_update,
-            #[cfg(target_os = "macos")]
-            menu::menu_language,
+            language::interface_language,
             #[cfg(target_os = "macos")]
             recognition::recognition_start,
             #[cfg(target_os = "macos")]

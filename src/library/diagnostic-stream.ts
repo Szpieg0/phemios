@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { createEffect, createMemo, createSignal, on, onCleanup } from "solid-js";
 export interface DiagnosticTail {
   revision: number;
@@ -8,7 +9,7 @@ export interface DiagnosticTail {
 }
 /** Validate the bounded native view without interpreting log text as markup or links. */
 export function parseDiagnosticTail(value: unknown): DiagnosticTail {
-  if (!value || typeof value !== "object") throw Error("Journal de diagnostic invalide.");
+  if (!value || typeof value !== "object") throw Error(t("Journal de diagnostic invalide."));
   const row = value as Record<string, unknown>;
   if (
     !Number.isSafeInteger(row.revision) ||
@@ -21,7 +22,7 @@ export function parseDiagnosticTail(value: unknown): DiagnosticTail {
     !Number.isSafeInteger(row.skipped_records) ||
     Number(row.skipped_records) < 0
   )
-    throw Error("Journal de diagnostic invalide.");
+    throw Error(t("Journal de diagnostic invalide."));
   for (const entry of row.entries) {
     if (
       !entry ||
@@ -34,7 +35,7 @@ export function parseDiagnosticTail(value: unknown): DiagnosticTail {
       Array.isArray(entry.event) ||
       JSON.stringify(entry).length > 8192
     )
-      throw Error("Journal de diagnostic invalide.");
+      throw Error(t("Journal de diagnostic invalide."));
   }
   return value as DiagnosticTail;
 }

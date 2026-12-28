@@ -1,8 +1,9 @@
+import { t } from "../../i18n";
 import { For, Show } from "solid-js";
 import type { createFolderController } from "./controller";
 export function FolderBreadcrumbs(props: { state: ReturnType<typeof createFolderController> }) {
   return (
-    <nav class="folder-browser-breadcrumbs" aria-label="Chemin du dossier">
+    <nav class="folder-browser-breadcrumbs" aria-label={t("Chemin du dossier")}>
       <For each={props.state.page()?.location.trail}>
         {(item, i) => (
           <>

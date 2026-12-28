@@ -1,4 +1,4 @@
-import { t } from "../../i18n";
+import { locale, t } from "../../i18n";
 import { createMemo, createSignal, For, Show, onCleanup } from "solid-js";
 import { IconButton } from "../../../packages/ui/IconButton";
 import { Icon } from "../Icon";
@@ -64,7 +64,7 @@ export function FolderRows(props: {
       class="folder-browser-rows"
       classList={{ "folder-browser-grid": props.grid }}
       role="listbox"
-      aria-label="Contenu du dossier"
+      aria-label={t("Contenu du dossier")}
       aria-multiselectable="true"
       aria-busy={props.busy}
     >
@@ -86,9 +86,9 @@ export function FolderRows(props: {
               }}
               title={
                 entry.readable === false
-                  ? "Accès refusé"
+                  ? t("Accès refusé")
                   : entry.kind === "link"
-                    ? "Lien symbolique : résolution réservée à l’hôte"
+                    ? t("Lien symbolique : résolution réservée à l’hôte")
                     : entry.name
               }
               draggable={!props.busy && entry.readable !== false && entry.kind !== "link"}
@@ -154,7 +154,9 @@ export function FolderRows(props: {
               <time>
                 {entry.modified === undefined
                   ? "—"
-                  : new Intl.DateTimeFormat("fr", { dateStyle: "short" }).format(entry.modified)}
+                  : new Intl.DateTimeFormat(locale(), { dateStyle: "short" }).format(
+                      entry.modified,
+                    )}
               </time>
               <div
                 class="folder-browser-row-actions"

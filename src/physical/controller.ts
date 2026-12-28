@@ -139,7 +139,7 @@ export function createPhysicalCollection(api: PhysicalApi, canWrite = true) {
               !Array.isArray(r.formats),
           )
         )
-          throw Error("Identification physique invalide.");
+          throw Error(t("Identification physique invalide."));
         setCandidates(value.candidates);
         setIdentificationDone(true);
       }
@@ -177,7 +177,7 @@ export function createPhysicalCollection(api: PhysicalApi, canWrite = true) {
           (value.num_for_sale !== null &&
             (!Number.isSafeInteger(value.num_for_sale) || value.num_for_sale < 0))
         )
-          throw Error("Observation de prix invalide.");
+          throw Error(t("Observation de prix invalide."));
         setPrice(value);
       }
     } catch (e) {
