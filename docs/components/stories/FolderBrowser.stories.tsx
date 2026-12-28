@@ -598,3 +598,32 @@ export const TextFramesFillTheSameSpace: Story = {
     canvasElement.dataset.textFramesChecked = "passed";
   },
 };
+
+export const LongLibraryNames: Story = {
+  render: () => {
+    const names = ["Home_LOSSLESS_LIBRARY", "Enregistrementsintégraux1998sansséparateur"];
+    const roots = demoRoots.map((root, index) => ({ ...root, name: names[index] ?? root.name }));
+    const provider = demoProvider(30);
+    return <FolderBrowser roots={roots} provider={provider} scope="long-library-names" />;
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const sidebar = c.getByRole("navigation", { name: "Racines de la bibliothèque" });
+    for (const width of [1100, 900, 600]) {
+      canvasElement.style.width = `${width}px`;
+      await waitFor(() => expect(canvasElement.clientWidth).toBe(width));
+      for (const button of within(sidebar).getAllByRole("button")) {
+        // Measure the text itself: an overflowing flex item does not widen its button.
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        const text = range.getBoundingClientRect(),
+          frame = button.getBoundingClientRect();
+        expect(text.right, `${button.textContent} at ${width}`).toBeLessThanOrEqual(frame.right);
+        expect(text.bottom).toBeLessThanOrEqual(frame.bottom);
+      }
+      expect(sidebar.scrollWidth, `sidebar at ${width}`).toBeLessThanOrEqual(sidebar.clientWidth);
+    }
+    canvasElement.style.width = "";
+    canvasElement.dataset.libraryNamesChecked = "passed";
+  },
+};

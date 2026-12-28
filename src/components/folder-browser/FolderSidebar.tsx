@@ -3,6 +3,21 @@ import { For } from "solid-js";
 import { Icon } from "../Icon";
 import type { createFolderController } from "./controller";
 import type { DirectoryRef } from "./model";
+/** Show the whole name on several lines, breaking after its own separators when it has any. */
+function FolderName(props: { name: string }) {
+  return (
+    <span class="folder-browser-sidebar-name">
+      <For each={props.name.split(/(?<=[_.-])/)}>
+        {(part) => (
+          <>
+            {part}
+            <wbr />
+          </>
+        )}
+      </For>
+    </span>
+  );
+}
 export function FolderSidebar(props: {
   roots: readonly DirectoryRef[];
   favorites: readonly DirectoryRef[];
@@ -21,7 +36,7 @@ export function FolderSidebar(props: {
             onClick={() => props.state.navigate(root)}
           >
             <Icon name="folder" />
-            {root.name}
+            <FolderName name={root.name} />
           </button>
         )}
       </For>
@@ -33,7 +48,7 @@ export function FolderSidebar(props: {
         {(item) => (
           <button type="button" onClick={() => props.state.navigate(item)}>
             <Icon name="star" />
-            {item.name}
+            <FolderName name={item.name} />
           </button>
         )}
       </For>
