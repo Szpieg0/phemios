@@ -9,6 +9,8 @@ use std::{
 };
 #[path = "local_account.rs"]
 mod account;
+#[path = "local_ai.rs"]
+mod ai;
 #[path = "local_mounts.rs"]
 mod mounts;
 #[path = "local_tls.rs"]
@@ -69,6 +71,9 @@ impl Engine {
         ]
         .iter()
         .any(|key| value.get(key).is_some_and(|v| !v.is_null()))
+            || value["assistant"]["key"]
+                .as_str()
+                .is_some_and(|key| !key.is_empty())
             || value["keys"]
                 .as_object()
                 .is_some_and(|keys| !keys.is_empty())
@@ -231,7 +236,7 @@ impl Engine {
             })
             .collect::<Vec<_>>();
         Ok(
-            json!({"interactive_login":value["interactive_login"].as_bool().unwrap_or(false),"enabled":value["enabled"],"running":running,"roots":roots,"keys":{"fanart":value["keys"]["fanart"].as_str().is_some(),"acoustid":value["keys"]["acoustid"].as_str().is_some(),"discogs":self.discogs_token()?.is_some()}}),
+            json!({"interactive_login":value["interactive_login"].as_bool().unwrap_or(false),"enabled":value["enabled"],"running":running,"roots":roots,"keys":{"fanart":value["keys"]["fanart"].as_str().is_some(),"acoustid_user":value["keys"]["acoustid_user"].as_str().is_some(),"discogs":self.discogs_token()?.is_some()}}),
         )
     }
     /// Automatic bootstrap is unavailable once a human account has been admitted.
@@ -356,7 +361,8 @@ impl Engine {
             .stdout(Stdio::piped());
         command
             .env_remove("AEDE_FANARTTV_KEY")
-            .env_remove("AEDE_ACOUSTID_KEY");
+            .env_remove("AEDE_ACOUSTID_KEY")
+            .env_remove("AEDE_ACOUSTID_USER_KEY");
         let mut child = command
             .spawn()
             .map_err(|_| "Le moteur Aède embarqué ne peut pas démarrer.")?;
@@ -418,6 +424,7 @@ impl Engine {
             .env_remove("AEDE_DESKTOP_LEASE")
             .env_remove("AEDE_FANARTTV_KEY")
             .env_remove("AEDE_ACOUSTID_KEY")
+            .env_remove("AEDE_ACOUSTID_USER_KEY")
             .env_remove("AEDE_DELEGATED_CHILD")
             .env_remove("AEDE_DELEGATED_DATA_DIR")
             .env_remove("AEDE_UNAVAILABLE_ROOTS")
@@ -633,20 +640,24 @@ impl Engine {
     }
     /// Retained service keys are private Rust data, attached only to explicit fetch requests.
     pub fn fetch_keys(&self) -> Result<Value, String> {
-        Ok(self.config()?["keys"].clone())
+        let mut keys = self.config()?["keys"].clone();
+        if let Some(keys) = keys.as_object_mut() {
+            keys.remove("acoustid");
+        }
+        Ok(keys)
     }
     /// Save explicitly supplied external keys; empty input preserves, removal is explicit.
     pub fn keys(
         &mut self,
         fanart: &str,
-        acoustid: &str,
         remove_fanart: bool,
-        remove_acoustid: bool,
+        acoustid_user: Option<(&str, bool)>,
     ) -> Result<(), String> {
         let mut value = self.config()?;
+        let (user_key, remove_user_key) = acoustid_user.unwrap_or_default();
         for (key, text, remove) in [
             ("fanart", fanart, remove_fanart),
-            ("acoustid", acoustid, remove_acoustid),
+            ("acoustid_user", user_key, remove_user_key),
         ] {
             if text.len() > 1024 || text.chars().any(char::is_control) {
                 return Err("Clé API invalide.".into());

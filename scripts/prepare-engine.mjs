@@ -23,6 +23,13 @@ export async function prepareEngine({
     throw new Error(
       "Remove PHEMIOS_AEDE_BINARY/PHEMIOS_AEDE_SOURCE: automatic builds require the selected Aède source.",
     );
+  const rawAppKey = env.PHEMIOS_ACOUSTID_APP_KEY ?? "";
+  const appKey = rawAppKey.trim();
+  if (Buffer.byteLength(rawAppKey) > 1024 || /\p{Cc}/u.test(rawAppKey))
+    throw new Error("PHEMIOS_ACOUSTID_APP_KEY is invalid.");
+  if (env.PHEMIOS_REQUIRE_ACOUSTID_APP_KEY === "1" && !appKey)
+    throw new Error("Configure the PHEMIOS_ACOUSTID_APP_KEY release variable.");
+
   const release = env.AEDE_AUDIO_RELEASE
     ? selectedSource(JSON.parse(env.AEDE_AUDIO_RELEASE))
     : undefined;
@@ -41,7 +48,7 @@ export async function prepareEngine({
   const extension = process.platform === "win32" ? ".exe" : "";
   // A host sidecar must not reuse an old binary when Cargo configuration redirects artifacts.
   const target = join(selected.source, "target");
-  execute(
+  run(
     "cargo",
     [
       "build",
@@ -56,11 +63,14 @@ export async function prepareEngine({
       "aede-cli",
     ],
     selected.source,
+    { ...selected.environment, AEDE_ACOUSTID_DEFAULT_APP_KEY: appKey },
     // A cold optimized build can take more than ten minutes on hosted runners.
     30 * 60_000,
   );
   const binary = join(target, triple, "release", `aede${extension}`);
   const versions = JSON.parse(execute(binary, ["--version", "--json"], root));
+  if (appKey && versions.acoustid_default_app_key !== true)
+    throw new Error("The selected Aède engine did not embed an AcoustID application key.");
   if (versions.aede !== selected.version)
     throw new Error("The embedded engine does not match the selected Aède version.");
   requireEngineVersions(

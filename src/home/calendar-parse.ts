@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import ICAL from "ical.js";
 export interface CalendarEvent {
   id: string;
@@ -15,11 +16,11 @@ type Time = InstanceType<typeof ICAL.Time>;
 /** RFC 5545 parsing stays in a cancellable worker; only passive, bounded occurrences leave it. */
 export function calendarEvents(text: string, now: number): CalendarEvents {
   if (text.length > 4 * 1024 * 1024 || !Number.isFinite(now))
-    throw Error("Calendrier ICS invalide.");
+    throw Error(t("Calendrier ICS invalide."));
   ICAL.TimezoneService.reset();
   const root = new ICAL.Component(ICAL.parse(text));
   if (root.name !== "vcalendar" || root.getFirstPropertyValue("version") !== "2.0")
-    throw Error("Calendrier ICS invalide.");
+    throw Error(t("Calendrier ICS invalide."));
   for (const zone of root.getAllSubcomponents("vtimezone")) ICAL.TimezoneService.register(zone);
   const components = root.getAllSubcomponents("vevent");
   if (components.length > 10000) throw Error("Calendrier trop volumineux.");
@@ -27,7 +28,7 @@ export function calendarEvents(text: string, now: number): CalendarEvents {
     for (const property of component.getAllProperties()) {
       const tzid = property.getParameter("tzid");
       if (typeof tzid === "string" && !ICAL.TimezoneService.has(tzid))
-        throw Error("Fuseau ICS absent de l’abonnement.");
+        throw Error(t("Fuseau ICS absent de l’abonnement."));
     }
   const until = now + 31 * 86400000,
     rows = new Map<string, CalendarEvent>();
@@ -40,7 +41,7 @@ export function calendarEvents(text: string, now: number): CalendarEvents {
     const from = start.toJSDate().getTime(),
       to = end.toJSDate().getTime();
     if (!Number.isFinite(from) || !Number.isFinite(to) || to < from)
-      throw Error("Dates ICS invalides.");
+      throw Error(t("Dates ICS invalides."));
     if (from >= until || to < now || (to === now && to > from)) return;
     rows.set(key, {
       id: key,
@@ -55,7 +56,7 @@ export function calendarEvents(text: string, now: number): CalendarEvents {
   const exceptionsByUid = new Map<string, InstanceType<typeof ICAL.Component>[]>();
   for (const component of components) {
     const uid = String(component.getFirstPropertyValue("uid") || "");
-    if (!uid || uid.length > 1024) throw Error("Identité ICS invalide.");
+    if (!uid || uid.length > 1024) throw Error(t("Identité ICS invalide."));
     if (component.hasProperty("recurrence-id")) {
       const rows = exceptionsByUid.get(uid) ?? [];
       rows.push(component);
@@ -81,7 +82,7 @@ export function calendarEvents(text: string, now: number): CalendarEvents {
         !exception.hasProperty("dtstart")
       ) {
         const recurrence = exception.getFirstPropertyValue("recurrence-id");
-        if (!(recurrence instanceof ICAL.Time)) throw Error("Annulation ICS invalide.");
+        if (!(recurrence instanceof ICAL.Time)) throw Error(t("Annulation ICS invalide."));
         exception.addPropertyWithValue("dtstart", recurrence.clone());
       }
     const event = new ICAL.Event(component, { exceptions });

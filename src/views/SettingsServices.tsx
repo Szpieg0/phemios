@@ -43,7 +43,7 @@ export function SettingsServices() {
     prefs.update({ excluded: update(excluded()) });
   const library = useLibrary(),
     [fanart, setFanart] = createSignal(""),
-    [acoustid, setAcoustid] = createSignal(""),
+    [acoustidUser, setAcoustidUser] = createSignal(""),
     [discogsKey, setDiscogsKey] = createSignal(""),
     [message, setMessage] = createSignal(""),
     [busy, setBusy] = createSignal(false),
@@ -105,12 +105,12 @@ export function SettingsServices() {
       },
     });
   }
-  async function save(key: "fanart" | "acoustid" | "discogs", remove = false) {
+  async function save(key: "fanart" | "acoustid-user" | "discogs", remove = false) {
     if (busy()) return;
     const held = interfaceProfileIdentity(),
       current = () => alive && interfaceProfileIdentity() === held,
       fanartKey = fanart(),
-      acoustidKey = acoustid(),
+      acoustidUserKey = acoustidUser(),
       discogsToken = discogsKey(),
       activateFanart = key === "fanart" && !remove && !!fanartKey.trim();
     setBusy(true);
@@ -124,9 +124,8 @@ export function SettingsServices() {
             ? saveDiscogsToken(remove ? "" : discogsToken, remove)
             : saveLocalKeys(
                 key === "fanart" && !remove ? fanartKey : "",
-                key === "acoustid" && !remove ? acoustidKey : "",
                 key === "fanart" && remove,
-                key === "acoustid" && remove,
+                key === "acoustid-user" ? { value: remove ? "" : acoustidUserKey, remove } : null,
               ),
         refresh: async () => {
           await statusRead.refetchAfterWrite();
@@ -134,7 +133,7 @@ export function SettingsServices() {
         },
         commit: () => {
           if (key === "fanart" && fanart() === fanartKey) setFanart("");
-          if (key === "acoustid" && acoustid() === acoustidKey) setAcoustid("");
+          if (key === "acoustid-user" && acoustidUser() === acoustidUserKey) setAcoustidUser("");
           if (key === "discogs" && discogsKey() === discogsToken) setDiscogsKey("");
           if (activateFanart) setFanartPass(true);
           if (key === "fanart" && remove) setFanartPass(false);
@@ -178,15 +177,23 @@ export function SettingsServices() {
         onSave={(remove) => void save("fanart", remove)}
       />
       <ApiKeyField
-        label="AcoustID"
-        value={acoustid()}
-        configured={status()?.keys.acoustid === true}
+        label={t("Clé utilisateur AcoustID")}
+        value={acoustidUser()}
+        configured={status()?.keys.acoustid_user === true}
         disabled={library.demo || !status()}
         busy={busy()}
-        removable={status()?.keys.acoustid === true}
-        onInput={setAcoustid}
-        onSave={(remove) => void save("acoustid", remove)}
+        removable={status()?.keys.acoustid_user === true}
+        onInput={setAcoustidUser}
+        onSave={(remove) => void save("acoustid-user", remove)}
       />
+      <p class="muted">
+        {t(
+          "AcoustID exige cette clé pour les recherches à partir du 1er janvier 2027. Le moteur Aède embarqué fournit la clé d’application.",
+        )}{" "}
+        <a href="https://acoustid.org/api-key" target="_blank" rel="noreferrer">
+          {t("Obtenir ma clé utilisateur AcoustID")}
+        </a>
+      </p>
       <DiscogsTokenField
         value={discogsKey()}
         configured={status()?.keys.discogs === true}

@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 /** Wire vocabulary mirrors Aède; identity, grading and inventory accounting remain engine-owned. */
 export const formats = {
   vinyl: "Vinyle",
@@ -223,7 +224,7 @@ export function parsePhysicalRecord(raw: unknown): PhysicalRecord {
     !Array.isArray(r.photos) ||
     r.photos.length > 20
   )
-    throw Error("Collection physique Aède invalide.");
+    throw Error(t("Collection physique Aède invalide."));
   const item = r.item;
   const validMoney = (m: Money | null) =>
     m === null ||
@@ -264,12 +265,12 @@ export function parsePhysicalRecord(raw: unknown): PhysicalRecord {
     Array.isArray(item.details) ||
     Object.values(item.details).some((v) => typeof v !== "string")
   )
-    throw Error("Collection physique Aède invalide.");
+    throw Error(t("Collection physique Aède invalide."));
   for (const key of ["media", "sleeve", "case", "booklet", "defects", "inspected"] as const)
-    if (typeof r.item.condition[key] !== "string") throw Error("État physique Aède invalide.");
+    if (typeof r.item.condition[key] !== "string") throw Error(t("État physique Aède invalide."));
   for (const key of ["edges", "ring", "creases", "fading", "scuffs"] as const)
     if (!Number.isInteger(r.item.wear[key]) || r.item.wear[key] < 0 || r.item.wear[key] > 100)
-      throw Error("Usure physique Aède invalide.");
+      throw Error(t("Usure physique Aède invalide."));
   if (
     r.photos.some(
       (p) =>
@@ -292,7 +293,7 @@ export function parsePhysicalRecord(raw: unknown): PhysicalRecord {
         (l.returned !== null && typeof l.returned !== "string"),
     )
   )
-    throw Error("Historique physique Aède invalide.");
+    throw Error(t("Historique physique Aède invalide."));
   return r;
 }
 export function parsePhysicalPage(raw: unknown): PhysicalPageData {
@@ -320,7 +321,7 @@ export function parsePhysicalPage(raw: unknown): PhysicalPageData {
         !/^[A-Z]{3}$/.test(currency) || !Number.isSafeInteger(minor) || minor < 0,
     )
   )
-    throw Error("Collection physique Aède invalide.");
+    throw Error(t("Collection physique Aède invalide."));
   return { ...p, items: p.items.map(parsePhysicalRecord) };
 }
 export function moneyText(value: Money | null, language = "fr") {
@@ -352,8 +353,8 @@ export function readMoney(value: string, currency: string): Money | null {
     !/^\d*$/.test(parts[1] ?? "") ||
     (parts[1]?.length ?? 0) > digits
   )
-    throw Error("Montant invalide pour cette devise.");
+    throw Error(t("Montant invalide pour cette devise."));
   const minor = Number(`${parts[0]}${(parts[1] ?? "").padEnd(digits, "0")}`);
-  if (!Number.isSafeInteger(minor) || minor < 0) throw Error("Montant trop élevé.");
+  if (!Number.isSafeInteger(minor) || minor < 0) throw Error(t("Montant trop élevé."));
   return { minor, currency };
 }

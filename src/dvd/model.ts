@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 /** Read-only bounded DVD observation; local paths and VLC options remain native. */
 export interface DvdMedia {
   name: string;
@@ -59,7 +60,7 @@ export function dvdSources(raw: unknown): DvdSource[] {
     ) ||
     new Set(raw.map((row) => row.id)).size !== raw.length
   )
-    throw Error("Sources DVD invalides.");
+    throw Error(t("Sources DVD invalides."));
   return raw as DvdSource[];
 }
 export type DvdAction =
@@ -117,7 +118,7 @@ export function dvdSelection(raw: unknown): DvdSelection | undefined {
         ),
     )
   )
-    throw Error("État DVD invalide.");
+    throw Error(t("État DVD invalide."));
   if (
     m.audioFormat != null &&
     (!Number.isInteger(m.audioFormat.sampleRate) ||
@@ -131,7 +132,7 @@ export function dvdSelection(raw: unknown): DvdSelection | undefined {
       !Number.isSafeInteger(m.audioFormat.epoch) ||
       m.audioFormat.epoch <= 0)
   )
-    throw Error("Format audio DVD invalide.");
+    throw Error(t("Format audio DVD invalide."));
   if (m.audioOutput != null) {
     const out = m.audioOutput,
       format = m.audioFormat;
@@ -156,7 +157,7 @@ export function dvdSelection(raw: unknown): DvdSelection | undefined {
         ? sourceChannels <= 2 || out.channels !== 2
         : out.channels < sourceChannels)
     )
-      throw Error("Sortie audio DVD invalide.");
+      throw Error(t("Sortie audio DVD invalide."));
   }
   return value;
 }

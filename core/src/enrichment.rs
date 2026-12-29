@@ -8,8 +8,13 @@ pub fn attach_service_keys(body: &mut Value, keys: &Value, status: &Value) -> Re
     if request.contains_key("service_keys") || request.contains_key("discogs_token") {
         return Err("Les clés des sources externes restent dans la configuration native.".into());
     }
+    let acoustid_lookup = request.get("identify") == Some(&Value::Bool(true))
+        || request.get("operation").and_then(Value::as_str) == Some("analyze");
     let mut shared = json!({});
-    for (stored, wire) in [("fanart", "fanarttv"), ("acoustid", "acoustid")] {
+    for (stored, wire) in [("fanart", "fanarttv"), ("acoustid_user", "acoustid_user")] {
+        if stored == "acoustid_user" && !acoustid_lookup {
+            continue;
+        }
         if let Some(value) = keys.get(stored) {
             let key = value.as_str().ok_or("Clés invalides.")?;
             if key.trim().is_empty() || key.len() > 1024 || key.chars().any(char::is_control) {
@@ -17,6 +22,15 @@ pub fn attach_service_keys(body: &mut Value, keys: &Value, status: &Value) -> Re
             }
             shared[wire] = key.into();
         }
+    }
+    if shared.get("acoustid_user").is_some()
+        && !status["capabilities"]
+            .as_array()
+            .is_some_and(|rows| rows.iter().any(|row| row == "acoustid_user_key_v1"))
+    {
+        return Err(
+            "Mettez à jour puis redémarrez Aède pour utiliser la clé utilisateur AcoustID.".into(),
+        );
     }
     if shared.as_object().is_some_and(|object| !object.is_empty()) {
         if !status["capabilities"]

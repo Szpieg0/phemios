@@ -1,7 +1,6 @@
-import { For, Show, type JSX } from "solid-js";
+import { createMemo, For, Show, type JSX } from "solid-js";
 import {
   globalKinds,
-  isMusicSearchKind,
   type GlobalKind,
   type GlobalHit,
   type GlobalReply,
@@ -29,6 +28,7 @@ export function GlobalSearchResults(props: {
   reply?: GlobalReply | undefined;
   kind: GlobalKind | "all";
   busy: boolean;
+  hideEmpty?: boolean;
   onKind: (kind: GlobalKind) => void;
   onPage: (source: SourceId, offset: number) => void;
   artwork: (kind: GlobalKind, item: GlobalHit) => JSX.Element;
@@ -42,18 +42,27 @@ export function GlobalSearchResults(props: {
     () => props.reply?.sources ?? [],
     (row) => row.source,
   );
+  const visible = createMemo(() =>
+    globalKinds.filter(
+      (category) =>
+        (props.kind === "all" || props.kind === category) &&
+        props.reply?.sources.some((row) => (row.groups[category]?.total ?? 0) > 0),
+    ),
+  );
   return (
     <>
-      {" "}
-      <For
-        each={globalKinds.filter(
-          (category) =>
-            props.kind === category ||
-            (props.kind === "all" &&
-              (!isMusicSearchKind(category) ||
-                props.reply?.sources.some((row) => row.groups[category]))),
-        )}
+      <Show
+        when={
+          !props.busy &&
+          !props.hideEmpty &&
+          !!props.reply?.sources.length &&
+          !props.reply.errors.length &&
+          !visible().length
+        }
       >
+        <EmptyState icon="search">{t("Aucun résultat.")}</EmptyState>
+      </Show>
+      <For each={visible()}>
         {(category) => (
           <section class="global-search-group" aria-label={t(labels[category])}>
             <div class="section-heading">
@@ -73,7 +82,10 @@ export function GlobalSearchResults(props: {
               {(key) => {
                 const row = sources.row(key);
                 const source = row().source;
-                const page = () => row().groups[category];
+                const page = () => {
+                  const value = row().groups[category];
+                  return value?.total ? value : undefined;
+                };
                 const results = createKeyedRows(
                   () => page()?.items ?? [],
                   (item) => (category === "collections" ? item.id! : item.reference!),
@@ -84,7 +96,11 @@ export function GlobalSearchResults(props: {
                       <div class="global-search-source">
                         <div class="global-search-source-heading">
                           <span>{sourceLabel(source)}</span>
-                          <span class="muted">{t("{0} résultat(s)", admitted().total)}</span>
+                          <span class="muted">
+                            {row().approximate && admitted().total
+                              ? t("Résultats proches · {0}", admitted().total)
+                              : t("{0} résultat(s)", admitted().total)}
+                          </span>
                         </div>
                         <div class="album-grid">
                           <For each={results.keys()}>
@@ -103,18 +119,31 @@ export function GlobalSearchResults(props: {
                             }}
                           </For>
                         </div>
-                        <Show when={props.kind !== "all" && admitted().total > 50}>
+                        <Show when={admitted().offset >= admitted().total}>
+                          <button
+                            type="button"
+                            class="global-search-more"
+                            disabled={props.busy}
+                            onClick={() => props.onPage(source, 0)}
+                          >
+                            {t("Recharger la première page")}
+                          </button>
+                        </Show>
+                        <Show
+                          when={
+                            props.kind !== "all" &&
+                            admitted().total > admitted().limit &&
+                            admitted().offset < admitted().total
+                          }
+                        >
                           <Pagination
                             offset={admitted().offset}
-                            size={50}
+                            size={admitted().limit}
                             total={admitted().total}
                             count={admitted().items.length}
                             busy={props.busy}
                             onOffset={(value) => props.onPage(source, value)}
                           />
-                        </Show>
-                        <Show when={!admitted().total}>
-                          <EmptyState icon="search">{t("Aucun résultat.")}</EmptyState>
                         </Show>
                       </div>
                     )}

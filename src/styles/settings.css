@@ -1068,3 +1068,127 @@
   width: 100%;
   max-width: 100%;
 }
+
+.assistant-uses {
+  max-inline-size: 650px;
+  margin-block-end: 20px;
+}
+.assistant-uses ul {
+  padding-inline-start: 1.25em;
+}
+.assistant-uses li + li {
+  margin-block-start: var(--compact-control-gap);
+}
+.assistant-settings .assistant-provider {
+  display: grid;
+  gap: var(--control-gap);
+}
+.assistant-settings form > label {
+  margin-block: 0;
+}
+.assistant-proposal {
+  display: grid;
+  gap: var(--control-gap);
+  min-inline-size: 0;
+}
+.assistant-proposal[open] > summary {
+  margin-block-end: var(--control-gap);
+}
+.assistant-proposal > :is(label, small) {
+  display: block;
+}
+.assistant-proposal > :is(label, small, button) {
+  margin-block: var(--compact-control-gap);
+}
+.assistant-proposal input {
+  display: block;
+  inline-size: 100%;
+}
+.assistant-proposal dd {
+  margin-inline-start: 0;
+  overflow-wrap: anywhere;
+}
+
+.dj-settings {
+  container: dj / inline-size;
+}
+.dj-layout {
+  display: grid;
+  gap: 24px;
+}
+.dj-layout > div {
+  min-inline-size: 0;
+}
+@container dj (min-width: 860px) {
+  .dj-layout {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+.dj-settings .dj-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--control-gap);
+  max-inline-size: 52rem;
+}
+.dj-choice {
+  display: grid;
+  gap: var(--compact-control-gap);
+  min-inline-size: 0;
+}
+.dj-choice .choice-select {
+  inline-size: 100%;
+}
+.dj-settings .dj-topics {
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+  margin: 20px 0;
+}
+.dj-topics legend {
+  margin-block-end: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+.dj-topics .check {
+  margin: 0;
+}
+.dj-settings > .eyebrow {
+  margin-block: 0 8px;
+}
+.dj-profile {
+  margin-block-start: 16px;
+}
+.dj-profile summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.dj-profile .dj-text {
+  margin-block-end: 6px;
+}
+.dj-profile .profile-reset {
+  margin-block-end: 8px;
+}
+.dj-sample {
+  display: grid;
+  gap: var(--compact-control-gap);
+  max-inline-size: 52rem;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--accent);
+}
+.dj-test .dj-choice {
+  max-inline-size: 22rem;
+}
+.dj-preview-tracks {
+  padding-inline-start: 1.25em;
+}
+.dj-settings .dj-text,
+.dj-context,
+.dj-preview-tracks {
+  max-inline-size: 52rem;
+  overflow-wrap: anywhere;
+}
+.dj-text textarea {
+  inline-size: 100%;
+  line-height: 1.5;
+}

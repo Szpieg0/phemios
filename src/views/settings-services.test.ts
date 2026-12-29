@@ -8,6 +8,7 @@ const fixture = vi.hoisted(() => ({
   identity: {},
   localStatus: vi.fn(),
   discogsSave: vi.fn(),
+  saveLocalKeys: vi.fn(),
   field: vi.fn<(props: Parameters<typeof ApiKeyField>[0]) => undefined>(),
   feedback: vi.fn<(props: Parameters<typeof Feedback>[0]) => undefined>(),
 }));
@@ -27,7 +28,7 @@ vi.mock("solid-js/web", async (original) => ({
 }));
 vi.mock("../platform/desktop", () => ({
   localStatus: fixture.localStatus,
-  saveLocalKeys: vi.fn(),
+  saveLocalKeys: fixture.saveLocalKeys,
   saveDiscogsToken: fixture.discogsSave,
 }));
 vi.mock("../library/account-preferences", () => ({
@@ -95,7 +96,7 @@ it("saves and removes the Discogs token through the native bridge, returning onl
     enabled: false,
     running: false,
     roots: [],
-    keys: { fanart: false, acoustid: false, discogs: configured },
+    keys: { fanart: false, acoustid_user: false, discogs: configured },
   });
   fixture.localStatus.mockResolvedValue(status(false));
   fixture.discogsSave.mockImplementation(async (_token, remove) => {
@@ -126,7 +127,7 @@ it("saves and removes the Discogs token through the native bridge, returning onl
   }
 });
 it("disables Discogs storage on an older native host", async () => {
-  fixture.localStatus.mockResolvedValue({ keys: { fanart: false, acoustid: false } });
+  fixture.localStatus.mockResolvedValue({ keys: { fanart: false, acoustid_user: false } });
   const { dispose, owner } = createRoot((dispose) => {
     SettingsServices();
     return { dispose, owner: getOwner() };
@@ -138,6 +139,36 @@ it("disables Discogs storage on an older native host", async () => {
     const field = fixture.field.mock.calls.find(([props]) => props.label === "Discogs")![0];
     expect(runWithOwner(owner, () => field.disabled)).toBe(true);
     expect(fixture.discogsSave).not.toHaveBeenCalled();
+  } finally {
+    dispose();
+  }
+});
+
+it("lets listeners save only their AcoustID user key", async () => {
+  fixture.localStatus.mockResolvedValue({ keys: { fanart: false, acoustid_user: false } });
+  fixture.saveLocalKeys.mockImplementation(async () => {
+    fixture.localStatus.mockResolvedValue({ keys: { fanart: false, acoustid_user: true } });
+  });
+  const { dispose, owner } = createRoot((dispose) => {
+    SettingsServices();
+    return { dispose, owner: getOwner() };
+  });
+  try {
+    const fields = fixture.field.mock.calls
+      .map(([props]) => props)
+      .filter((props) => props.label.includes("AcoustID"));
+    expect(fields.map(({ label }) => label)).toEqual(["Clé utilisateur AcoustID"]);
+    const field = fields[0]!;
+    await vi.waitFor(() => expect(runWithOwner(owner, () => field.disabled)).toBe(false));
+    runWithOwner(owner, () => field.onInput("fictional-user-key"));
+    runWithOwner(owner, () => field.onSave(false));
+    await vi.waitFor(() =>
+      expect(fixture.saveLocalKeys).toHaveBeenCalledWith("", false, {
+        value: "fictional-user-key",
+        remove: false,
+      }),
+    );
+    await vi.waitFor(() => expect(runWithOwner(owner, () => field.configured)).toBe(true));
   } finally {
     dispose();
   }
