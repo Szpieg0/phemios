@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { For } from "solid-js";
 import { Icon } from "../Icon";
 import type { createFolderController } from "./controller";
@@ -8,8 +9,8 @@ export function FolderSidebar(props: {
   state: ReturnType<typeof createFolderController>;
 }) {
   return (
-    <nav class="folder-browser-sidebar" aria-label="Racines de la bibliothèque">
-      <h3>Bibliothèques</h3>
+    <nav class="folder-browser-sidebar" aria-label={t("Racines de la bibliothèque")}>
+      <h3>{t("Bibliothèques")}</h3>
       <For each={props.roots}>
         {(root) => (
           <button
@@ -24,10 +25,10 @@ export function FolderSidebar(props: {
           </button>
         )}
       </For>
-      <h3>Favoris</h3>
+      <h3>{t("Favoris")}</h3>
       <For
         each={props.favorites}
-        fallback={<p class="muted">Épinglez un dossier pour le retrouver ici.</p>}
+        fallback={<p class="muted">{t("Épinglez un dossier pour le retrouver ici.")}</p>}
       >
         {(item) => (
           <button type="button" onClick={() => props.state.navigate(item)}>
@@ -36,7 +37,9 @@ export function FolderSidebar(props: {
           </button>
         )}
       </For>
-      <p class="folder-browser-scope-note">Navigation limitée aux racines fournies par l’hôte.</p>
+      <p class="folder-browser-scope-note">
+        {t("Navigation limitée aux racines fournies par l’hôte.")}
+      </p>
     </nav>
   );
 }

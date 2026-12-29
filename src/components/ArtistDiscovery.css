@@ -1,0 +1,30 @@
+.artist-discovery {
+  margin-block: 32px;
+  min-width: 0;
+}
+.artist-discovery .album-card {
+  min-width: 0;
+}
+.artist-discovery .artist-discovery-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: inherit;
+}
+.artist-discovery .artist-discovery-name:is(:hover, :focus-visible) {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.artist-discovery-details {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.artist-discovery-details > span:first-child {
+  margin-bottom: 4px;
+}

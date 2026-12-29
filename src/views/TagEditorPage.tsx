@@ -7,6 +7,7 @@ import { CatalogueArtwork } from "../components/CatalogueArtwork";
 import { CoverPlayView } from "../components/CoverPlayView";
 import { tagEditorPlayback } from "../tag-editor/playback-controller";
 import { PlayingBars } from "../components/PlayingBars";
+import { TagAssistant } from "../tag-editor/TagAssistant";
 import { TagEditorPanel } from "../tag-editor/TagEditorPanel";
 import { readTagSelection } from "../tag-editor/selection";
 import { engineReference } from "../library/sources";
@@ -25,6 +26,7 @@ export function TagEditorPage() {
         }
       >
         <TagEditorPanel
+          assistant={<TagAssistant editor={editor} />}
           editor={editor}
           adding={adding()}
           picker={

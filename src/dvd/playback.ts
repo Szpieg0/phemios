@@ -1,5 +1,6 @@
-import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js";
 import { t } from "../i18n";
+import { nativeMessage } from "../i18n/native-message";
+import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js";
 import { dvdRequest, isNative } from "../platform/desktop";
 import type { AccountSession } from "../library/server";
 import type { SourceId } from "../library/sources";
@@ -71,7 +72,7 @@ export function createDvdPlayback(options: {
       source = options.source(),
       generation = epoch;
     if (!owner || !options.allowed())
-      throw Error("La lecture DVD est indisponible pour ce compte.");
+      throw Error(t("La lecture DVD est indisponible pour ce compte."));
     return {
       owner,
       source,
@@ -179,7 +180,7 @@ export function createDvdPlayback(options: {
     setOpening(kind);
     return run(async () => {
       if (!isNative() && !options.call)
-        throw Error("La lecture DVD nécessite l’application desktop.");
+        throw Error(t("La lecture DVD nécessite l’application desktop."));
       const ticket = capture(),
         attempt = ++starts;
       const raw = (await call(ticket.source, ticket.owner, {
@@ -365,7 +366,7 @@ export function createDvdPlayback(options: {
         if (current()) {
           const next = dvdSelection(raw);
           setSelection(next);
-          if (next?.media.error) setError(next.media.error);
+          if (next?.media.error) setError(nativeMessage(next.media.error));
         }
       })
       .catch((e) => {

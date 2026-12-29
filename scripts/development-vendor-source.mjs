@@ -35,7 +35,16 @@ export async function localDevelopmentPackages(root, metadata) {
   const allowed = new Set();
   const owned = new Set(["aede-audio", "aede-autoeq", "aede-dsp", "aede-presets"]);
   if (names.includes("aede-devices"))
-    for (const name of ["aede-devices", "aede-core", "aede-moods", "aede-accounts"])
+    for (const name of [
+      "aede-devices",
+      "aede-core",
+      "aede-moods",
+      "aede-accounts",
+      "aede-annotations",
+      "aede-collections",
+      "aede-history",
+      "aede-query",
+    ])
       owned.add(name);
   if (names.includes("aede-mcp")) owned.add("aede-mcp");
   for (const item of metadata.packages.filter((p) => p.source === null)) {

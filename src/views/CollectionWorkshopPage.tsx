@@ -6,6 +6,7 @@ import {
 } from "../components/CollectionCreationView";
 import { CollectionWorkshopView } from "../components/CollectionWorkshopView";
 import { movesListItem } from "../components/list-insertion";
+import { CollectionAssistant } from "../components/CollectionAssistant";
 import { CollectionWorkshopDialog } from "../components/CollectionWorkshopDialog";
 import { CatalogueArtwork } from "../components/CatalogueArtwork";
 import { Feedback } from "../components/Feedback";
@@ -161,6 +162,17 @@ function ClassicCollectionDraft(props: {
       onFreeze={setFreeze}
       onSave={() => void save()}
       onCancel={props.onClose}
+      assistant={
+        <CollectionAssistant
+          source={source}
+          owner={owner}
+          current={current}
+          onApply={(draft) => {
+            setName(draft.name);
+            setExpression(draft.expression);
+          }}
+        />
+      }
     />
   );
 }

@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { TidalPage, TidalRequest, TidalEntitlementsResult } from "../components/TidalAlbums";
 
 const MIN_READ_INTERVAL_MS = 60_000;
@@ -54,7 +55,7 @@ function accountReads<Request, Result>(
         }
         if (pages.size >= MAX_PAGES)
           return Promise.reject(
-            new Error("Limite TIDAL atteinte. Réessayez dans quelques instants."),
+            new Error(t("Limite TIDAL atteinte. Réessayez dans quelques instants.")),
           );
       }
       const read: Read = {

@@ -55,7 +55,7 @@ it("waits for interactive local login at startup instead of retrying the retired
     running: false,
     interactive_login: true,
     roots: [],
-    keys: { fanart: false, acoustid: false },
+    keys: { fanart: false, acoustid_user: false },
   });
   const library = mountLibrary();
   await vi.waitFor(() => expect(library.restoringSessions()).toBe(false));
@@ -78,7 +78,7 @@ it("authenticates a stopped initialized engine before loading personal data with
     running: false,
     interactive_login: true,
     roots: [],
-    keys: { fanart: false, acoustid: false },
+    keys: { fanart: false, acoustid_user: false },
   });
   vi.spyOn(desktop, "loginLocalAccount").mockResolvedValue(account);
   vi.mocked(desktop.requestAede).mockImplementation(
@@ -117,7 +117,7 @@ it("enters a pristine local installation through the generated administrator wit
     running: false,
     interactive_login: false,
     roots: [],
-    keys: { fanart: false, acoustid: false },
+    keys: { fanart: false, acoustid_user: false },
   });
   vi.mocked(desktop.startLocal).mockResolvedValue(account);
   vi.mocked(desktop.requestAede).mockImplementation(async (path, _q, _m, _b, _s, owner) => {

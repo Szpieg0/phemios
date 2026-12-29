@@ -264,6 +264,7 @@ button.icon-close:focus-visible {
 }
 
 /* Result views reserve remaining space, rather than leaving an empty message in a corner. */
+main:has(> .empty-state),
 main:has(> .page > .empty-state),
 main:has(> .library-page:not(.country-library) .library-results > .empty-state) {
   display: flex;
@@ -301,6 +302,14 @@ main:has(> .library-page:not(.country-library) .library-results > .empty-state) 
 .empty-state > p {
   margin: 0;
   max-width: 520px;
+}
+.account-access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--control-gap);
+  margin-top: var(--empty-state-gap);
 }
 
 /* Thin native scrollbars retain the OS interaction while using the active theme. */
@@ -2763,6 +2772,12 @@ main:has(> .tracks-page) {
 }
 .tracks-results > .track-list {
   margin-top: 0;
+}
+.tracks-results > .track-list:empty {
+  display: none;
+}
+.tracks-page > .tracks-results:has(> .empty-state) {
+  scrollbar-gutter: auto;
 }
 .tracks-results > .track-list > li:first-child {
   border-block-start: 0;
