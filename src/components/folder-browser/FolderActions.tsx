@@ -21,11 +21,11 @@ export function FolderActions(props: {
     <div class="folder-browser-actions">
       <Button
         disabled={!props.play}
-        title="Lire"
+        title={t("Lire")}
         icon={<Icon name="play" />}
         onClick={props.onPlay}
       >
-        Lire
+        {t("Lire")}
       </Button>
       <Button
         disabled={!props.view}
@@ -39,17 +39,17 @@ export function FolderActions(props: {
         disabled={!props.append}
         onClick={props.onAppend}
         icon={<Icon name="plus" />}
-        title="Ajouter à la file"
+        title={t("Ajouter à la file")}
       >
-        Ajouter à la file
+        {t("Ajouter à la file")}
       </Button>
       <Button
         disabled={!props.reveal}
         icon={<Icon name="external" />}
         onClick={props.onReveal}
-        title="Montrer l’élément dans le Finder ou l’explorateur de fichiers du système"
+        title={t("Montrer l’élément dans le Finder ou l’explorateur de fichiers du système")}
       >
-        Afficher dans l’explorateur
+        {t("Afficher dans l’explorateur")}
       </Button>
       <Button
         disabled={!props.favorite}
@@ -57,17 +57,17 @@ export function FolderActions(props: {
         class="folder-favorite-action"
         onClick={props.onFavorite}
         icon={<Icon name="star" />}
-        title="Épingler ce dossier dans les favoris de cet explorateur uniquement"
+        title={t("Épingler ce dossier dans les favoris de cet explorateur uniquement")}
       >
-        Favori
+        {t("Favori")}
       </Button>
       <Button
         disabled={!props.copy}
         onClick={props.onCopy}
         icon={<Icon name="copy" />}
-        title="Copier le chemin"
+        title={t("Copier le chemin")}
       >
-        Copier le chemin
+        {t("Copier le chemin")}
       </Button>
     </div>
   );

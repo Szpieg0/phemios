@@ -14,6 +14,7 @@ import { concertConfig } from "../concerts/config";
 import { engineVersions } from "../library/product-versions";
 import { wikipediaDocument } from "../encyclopedia/document";
 import { t, type Language } from "../i18n";
+import { nativeMessage } from "../i18n/native-message";
 import { referenceSource, type SourceId } from "../library/sources";
 import { applicationFaultLocation } from "./diagnostic-location";
 import { invoke, isTauri, Channel, convertFileSrc } from "@tauri-apps/api/core";
@@ -154,7 +155,9 @@ async function nativeCall<T>(command: string, args: Record<string, unknown> = {}
       )[error];
       if (typeof cause === "string") recordDiagnostic("hqplayer_connection_failure", cause);
     }
-    throw new Error(typeof error === "string" ? t(error) : t("Opération native impossible."));
+    throw new Error(
+      typeof error === "string" ? nativeMessage(error) : t("Opération native impossible."),
+    );
   }
 }
 let authorizationId = 0;
@@ -679,7 +682,7 @@ export interface LocalStatus {
   enabled: boolean;
   running: boolean;
   roots: { path: string; available: boolean; mount: string | null }[];
-  keys: { fanart: boolean; acoustid: boolean; acoustid_user?: boolean; discogs?: boolean };
+  keys: { fanart: boolean; acoustid_user?: boolean; discogs?: boolean };
 }
 export const localStatus = () => nativeCall<LocalStatus>("local_status");
 export async function startLocal() {
@@ -716,14 +719,9 @@ export const localRootAction = (path: string, action: "remove" | "exclude" | "in
   nativeCall<void>("local_root_action", { path, action });
 export const saveLocalKeys = (
   fanart: string,
-  acoustid: string,
   removeFanart: boolean,
-  removeAcoustid: boolean,
-) => nativeCall<void>("local_keys", { fanart, acoustid, removeFanart, removeAcoustid });
-
-/** Retain the personal AcoustID key without returning it to the WebView. */
-export const saveAcoustidUserKey = (key: string, remove = false) =>
-  nativeCall<void>("local_acoustid_user", { key, remove });
+  acoustidUser: { value: string; remove: boolean } | null = null,
+) => nativeCall<void>("local_keys", { fanart, removeFanart, acoustidUser });
 
 /** Retain the device-local token without returning a stored credential to the WebView. */
 export const saveDiscogsToken = (token: string, remove = false) =>
@@ -1107,7 +1105,7 @@ export async function listenForDvdControls(callback: (input: unknown) => void): 
 export const publishMediaKeys = (title: string | null, playing: boolean, canResume = false) =>
   nativeCall<void>("media_keys_update", { title, playing, canResume });
 
-/** System dialogs and the macOS menu bar follow the interface language while running. */
+/** System menus and dialog titles follow the interface language while running. */
 export const nativeLanguageSupported = async () =>
   (await getRuntimeInfo()).capabilities?.includes("interface_language_v1") === true;
 export const publishNativeLanguage = (language: Language) =>
@@ -1476,3 +1474,37 @@ export const audioChainBenchmark = (
     request,
     cancel,
   });
+
+/** AI connection metadata with a write-only provider key. */
+export interface AssistantDraft {
+  mode: "local" | "cloud";
+  endpoint: string;
+  model: string;
+  key?: string;
+}
+export interface AssistantConfiguration extends Omit<AssistantDraft, "key"> {
+  hasKey: boolean;
+}
+export type AssistantTask =
+  | { kind: "collection"; description: string }
+  | { kind: "tags"; name: string; fields: Record<string, string[]> };
+
+/** Read redacted device configuration or explicitly publish a change. */
+export const assistantConfiguration = (draft?: AssistantDraft, remove = false) =>
+  nativeCall<AssistantConfiguration | null>("assistant_config", { draft, remove });
+/** Send a harmless model probe on explicit user action. */
+export const testAssistant = (draft: AssistantDraft) =>
+  nativeCall<void>("assistant_test", { draft });
+/** Send only the selected task payload under the captured Aède session. */
+export const suggestWithAssistant = (
+  task: AssistantTask,
+  source: SourceId,
+  owner: import("../library/server").AccountSession,
+) => nativeCall<string>("assistant_suggest", { task, source, session: owner.nativeSession });
+
+/** Request one spoken-text preview. A live queue preview carries a captured login ticket. */
+export const generateDjPreview = (
+  preview: import("../dj/settings").DjBrief,
+  context: import("../dj/settings").DjPreviewContext,
+  queue?: { source: SourceId; session: string },
+) => nativeCall<string>("assistant_dj_preview", { preview, context, queue });

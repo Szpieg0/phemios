@@ -1,5 +1,6 @@
 import { createEffect, createSignal, on, onCleanup } from "solid-js";
 import { t } from "../i18n";
+import { nativeMessage } from "../i18n/native-message";
 export interface Television {
   name: string;
   endpoint: string;
@@ -167,7 +168,9 @@ export function createPresentation(
         const value = await api.status(held);
         if (!current(ticket) || id !== held) return;
         if (value.status === "error")
-          throw Error(value.error || t("La transmission réseau a échoué."));
+          throw Error(
+            value.error ? nativeMessage(value.error) : t("La transmission réseau a échoué."),
+          );
         if (value.status === "stopped") {
           await retire();
           if (current(ticket)) setStatus("idle");
@@ -222,7 +225,7 @@ export function createPresentation(
           return;
         }
         setAssociation(value);
-        if (value.repair) setError(value.repair);
+        if (value.repair) setError(nativeMessage(value.repair));
         setStatus("idle");
         return;
       }
@@ -429,7 +432,14 @@ export function createPresentation(
           mode === "chromecast" || direct ? device?.endpoint : undefined,
           (value) => {
             if (value.ready) resolve();
-            else reject(Error(value.error || t("Le partage de la fenêtre a échoué.")));
+            else
+              reject(
+                Error(
+                  value.error
+                    ? nativeMessage(value.error)
+                    : t("Le partage de la fenêtre a échoué."),
+                ),
+              );
           },
           mode === "airplay" ? content : "video",
           view?.id?.(),

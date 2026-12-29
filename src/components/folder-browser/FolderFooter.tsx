@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { Show } from "solid-js";
 /** Counts describe the loaded page set; they never imply a recursive library count. */
 export function FolderFooter(props: {
@@ -8,9 +9,14 @@ export function FolderFooter(props: {
 }) {
   return (
     <footer class="folder-browser-footer" role="status">
-      {props.visible} / {props.loaded} éléments chargés · {props.selected} sélectionné(s)
-      <Show when={props.more}> · D’autres éléments restent à charger</Show>
-      <span>Maj : plage · ⌘/Ctrl : sélection multiple · Entrée : ouvrir / lire</span>
+      {t(
+        "{0} / {1} éléments chargés · {2} sélectionné(s)",
+        props.visible,
+        props.loaded,
+        props.selected,
+      )}
+      <Show when={props.more}> · {t("D’autres éléments restent à charger")}</Show>
+      <span>{t("Maj : plage · ⌘/Ctrl : sélection multiple · Entrée : ouvrir / lire")}</span>
     </footer>
   );
 }

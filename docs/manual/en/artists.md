@@ -8,6 +8,16 @@ Credits describe roles actually present in the catalogue. A guest guitarist is n
 
 An empty discography may reflect missing credits, external metadata or available albums. Enrichment never replaces local file information.
 
+## Related artists and similar artists
+
+After the discography and contributions, select a name to open the artist or a cover to open the suggested album. As in the discography, Play uses your preferred edition when available. Each card explains the connection and counts the available editions.
+
+**Related artists** brings together other projects by the same musicians, collaborations and shared credits. A musician may have played in both bands at different times. Check the album credits to confirm a performance on that record.
+
+**Similar artists** suggests other artists using genres and instruments, supported by release years, country, labels and existing tempo and timbre measurements. Related artists appear only in the first list.
+
+Aède selects up to eight artists per section from the current source. Empty sections and unsupported features stay hidden. Opening the page starts no analysis or provider lookup.
+
 ## Read a biography
 
 Read more opens the available long text, with a contents list for articles with several sections. The bottom arrow returns to the top. The download icon beside the title exports the retained text with its source, revision and licence.

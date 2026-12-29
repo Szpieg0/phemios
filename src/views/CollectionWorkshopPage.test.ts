@@ -26,6 +26,7 @@ vi.mock("../library/collection-workshop-read", async (original) => ({
   readWorkshopPage: fixture.read,
 }));
 vi.mock("../components/AccountNotice", () => ({ AccountNotice: () => undefined }));
+vi.mock("../components/CollectionAssistant", () => ({ CollectionAssistant: () => undefined }));
 vi.mock("../components/CatalogueArtwork", () => ({ CatalogueArtwork: () => undefined }));
 vi.mock("../components/Feedback", () => ({ Feedback: () => undefined }));
 vi.mock("../components/CollectionCreationView", () => ({

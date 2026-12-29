@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { createComputed, createMemo, createSignal, on, onCleanup, type Accessor } from "solid-js";
 import type { Artist } from "./types";
 import { biographyTarget } from "./biography-reading";
@@ -59,11 +60,12 @@ export function createBiographyReading(
         if (ticket !== generation) return;
         if (retained != null) {
           const article = wikipediaArticle(retained);
-          if (article.language !== source.language) throw new Error("Réponse Wikipédia invalide.");
+          if (article.language !== source.language)
+            throw new Error(t("Réponse Wikipédia invalide."));
           setReading(article);
         }
         const article = wikipediaArticle(await request(source.language, source.title));
-        if (article.language !== source.language) throw new Error("Réponse Wikipédia invalide.");
+        if (article.language !== source.language) throw new Error(t("Réponse Wikipédia invalide."));
         const current = reading();
         if (
           ticket === generation &&

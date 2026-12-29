@@ -101,7 +101,7 @@ export function dvdSources(raw: unknown): DvdSource[] {
     ) ||
     new Set(raw.map((row) => row.id)).size !== raw.length
   )
-    throw Error("Sources DVD invalides.");
+    throw Error(t("Sources DVD invalides."));
   return raw as DvdSource[];
 }
 export const isBluray = (media: DvdMedia | undefined): boolean => !!media?.programmes?.length;
@@ -187,7 +187,7 @@ export function dvdSelection(raw: unknown): DvdSelection | undefined {
     !Number.isSafeInteger(m.unreadable ?? 0) ||
     (m.unreadable ?? 0) < 0
   )
-    throw Error("État DVD invalide.");
+    throw Error(t("État DVD invalide."));
   if (
     m.audioFormat != null &&
     (!Number.isInteger(m.audioFormat.sampleRate) ||
@@ -201,7 +201,7 @@ export function dvdSelection(raw: unknown): DvdSelection | undefined {
       !Number.isSafeInteger(m.audioFormat.epoch) ||
       m.audioFormat.epoch <= 0)
   )
-    throw Error("Format audio DVD invalide.");
+    throw Error(t("Format audio DVD invalide."));
   if (m.audioOutput != null) {
     const out = m.audioOutput,
       format = m.audioFormat;
@@ -226,7 +226,7 @@ export function dvdSelection(raw: unknown): DvdSelection | undefined {
         ? sourceChannels <= 2 || out.channels !== 2
         : out.channels < sourceChannels)
     )
-      throw Error("Sortie audio DVD invalide.");
+      throw Error(t("Sortie audio DVD invalide."));
   }
   return value;
 }

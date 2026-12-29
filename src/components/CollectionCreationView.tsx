@@ -68,6 +68,7 @@ export function ClassicCollectionForm(props: {
   onKind: (kind: "smart" | "manual") => void;
   onExpression: (value: string) => void;
   onFreeze: (freeze: boolean) => void;
+  assistant?: JSX.Element;
   onSave: () => void;
   onCancel: () => void;
 }) {
@@ -135,6 +136,7 @@ export function ClassicCollectionForm(props: {
           onChange={props.onFreeze}
         />
       </Show>
+      <Show when={props.kind === "smart" && !props.busy}>{props.assistant}</Show>
       <div class="annotation-edit-actions">
         <ActionButton type="submit" class="primary" busy={props.busy} disabled={!valid()}>
           {t("Enregistrer la collection")}

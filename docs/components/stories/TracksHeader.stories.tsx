@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { expect } from "storybook/test";
 import { TracksHeader } from "../../../src/components/TracksHeader";
+import { EmptyState } from "../../../src/components/EmptyState";
 import { Pagination } from "../../../src/components/Pagination";
 import { FilterBar } from "../../../src/components/FilterBar";
 import { filters } from "../fixtures/filters";
@@ -21,6 +22,35 @@ const meta = {
 } satisfies Meta<typeof TracksHeader>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+export const Empty: Story = {
+  args: { total: 0 },
+  render: (args) => (
+    <main style={{ height: "540px" }}>
+      <section class="page result-page tracks-page">
+        <TracksHeader {...args} />
+        <div class="tracks-results">
+          <EmptyState icon="list">Aucune piste dans cette recherche.</EmptyState>
+          <ol class="track-list" />
+        </div>
+        <Pagination total={0} offset={0} size={args.size} count={0} onOffset={() => {}} />
+      </section>
+    </main>
+  ),
+  play: ({ canvasElement }) => {
+    const page = canvasElement.querySelector(".tracks-page")!.getBoundingClientRect();
+    const results = canvasElement.querySelector(".tracks-results")!.getBoundingClientRect();
+    const icon = canvasElement.querySelector(".empty-state > svg")!.getBoundingClientRect();
+    const caption = canvasElement.querySelector(".empty-state > p")!.getBoundingClientRect();
+    expect(icon.width).toBe(38);
+    expect(icon.height).toBe(38);
+    expect(
+      Math.abs((icon.top + caption.bottom) / 2 - results.top - results.height / 2),
+    ).toBeLessThan(1);
+    for (const rect of [icon, caption]) {
+      expect(Math.abs(rect.left + rect.width / 2 - page.left - page.width / 2)).toBeLessThan(1);
+    }
+  },
+};
 export const FixedWhileScrolling: Story = {
   render: (args) => (
     <main class="component-sticky" style={{ height: "480px" }}>

@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { createSortScrollRetention } from "../../navigation/sort-scroll";
 import { Icon } from "../Icon";
 import { Button } from "../../../packages/ui/Button";
@@ -18,34 +19,34 @@ export function FolderFilters(props: {
   return (
     <div class="folder-browser-options">
       <ChoiceSelect
-        label="Trier par"
+        label={t("Trier par")}
         value={props.sort}
         options={[
-          { value: "name", label: "Nom" },
-          { value: "modified", label: "Modification" },
-          { value: "size", label: "Taille" },
-          { value: "kind", label: "Type" },
+          { value: "name", label: t("Nom") },
+          { value: "modified", label: t("Modification") },
+          { value: "size", label: t("Taille") },
+          { value: "kind", label: t("Type") },
         ]}
         onChange={(value) => props.setSort(value as SortKey)}
       />
       <Button
-        title="Ordre inverse"
+        title={t("Ordre inverse")}
         icon={<Icon name="reverse" />}
         aria-pressed={props.reverse}
         onPointerDown={sortScroll.capture}
         onKeyDown={sortScroll.capture}
         onClick={(event) => sortScroll.run(event, () => props.setReverse(!props.reverse))}
       >
-        Ordre inverse
+        {t("Ordre inverse")}
       </Button>
       <CheckboxRow
         checked={props.hidden}
         onChange={(e) => props.setHidden(e.currentTarget.checked)}
       >
-        Masqués
+        {t("Masqués")}
       </CheckboxRow>
       <CheckboxRow checked={props.audio} onChange={(e) => props.setAudio(e.currentTarget.checked)}>
-        Audio uniquement
+        {t("Audio uniquement")}
       </CheckboxRow>
     </div>
   );

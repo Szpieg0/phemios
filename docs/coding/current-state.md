@@ -1,6 +1,6 @@
 # Phémios — Current state
 
-Playback ambience. The desktop headphones control selects Vinyl, FM radio or None and adjusts a device-local intensity. The native catalogue DSP mixer adapts the effect to the music level. Surface wear and FM reception vary continuously across track boundaries. The [signal path and bypass rules](../design/pcm-transitions.md#phémios-listening-ambience) are specific to Phémios.
+Playback ambience. The desktop headphones control selects Vinyl, FM radio or None and adjusts a device-local intensity. The native catalogue DSP mixer adapts the effect to the music level. Vinyl wear and the alternating clear and noisy FM reception carry over across track boundaries. The [signal path and bypass rules](../design/pcm-transitions.md#phémios-listening-ambience) are specific to Phémios.
 
 Analysis listening. Current FlacCompagnon reports attached to a playable catalogue track can open a click or dropout with three seconds of preroll. The waveform shares the player's authenticated cache. The existing spectrum disclosure moves next to the marker or, if no image is saved, the bundled Aède engine can render a temporary PNG. Older servers can still play the passage and serve saved images. Standalone reports and stale results expose details only. The Listening and StaleMarkers stories exercise the real report with synthetic measurements and a simulated clock. Physical playback remains a device check.
 

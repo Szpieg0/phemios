@@ -23,6 +23,7 @@ export function TagEditorPanel(props: {
   picker: JSX.Element;
   cover: (row: TagRow) => JSX.Element;
   adding?: boolean;
+  assistant?: JSX.Element;
 }) {
   const e = props.editor,
     table = createTagTable(e);
@@ -76,6 +77,7 @@ export function TagEditorPanel(props: {
           <TagNumbering editor={e} order={() => table.rows().map((row) => row.reference)} />
           <TagIdentification editor={e} />
           <TagBatch editor={e} />
+          <Show when={pane() === "selection" && open()}>{props.assistant}</Show>
           <TagAdvancedValues editor={e} />
         </div>
       </aside>

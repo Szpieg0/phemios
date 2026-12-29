@@ -148,10 +148,15 @@ jobs:
         run: node scripts/prepare-dvd.mjs
       - name: Build native installers with the pinned engine
         if: runner.os != 'Linux'
+        env:
+          PHEMIOS_ACOUSTID_APP_KEY: ${{ vars.PHEMIOS_ACOUSTID_APP_KEY }}
+          PHEMIOS_REQUIRE_ACOUSTID_APP_KEY: "1"
         run: npx --no-install tauri build --ci --bundles ${{ matrix.bundles }} -- --locked
       - name: Build Linux installers with the pinned engine
         if: runner.os == 'Linux'
         env:
+          PHEMIOS_ACOUSTID_APP_KEY: ${{ vars.PHEMIOS_ACOUSTID_APP_KEY }}
+          PHEMIOS_REQUIRE_ACOUSTID_APP_KEY: "1"
           # Tauri's bundled linuxdeploy strip cannot handle newer ELF relocations.
           NO_STRIP: "true"
         run: |
