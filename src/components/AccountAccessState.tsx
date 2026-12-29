@@ -32,13 +32,16 @@ export function AccountAccessState(props: {
           <br />
           <span>{errorMessage(props.error)}</span>
         </Show>
-        <br />
-        <Show when={props.onConnect}>
-          <button type="button" aria-haspopup="dialog" onClick={() => props.onConnect?.()}>
-            {t(props.anonymous ? "Connexion" : "Changer de compte")}
-          </button>{" "}
-        </Show>
-        <a href="#/settings">{t("Connexion et bibliothèques")}</a>
+        <span class="account-access-actions">
+          <Show when={props.onConnect}>
+            <button type="button" aria-haspopup="dialog" onClick={() => props.onConnect?.()}>
+              {t(props.anonymous ? "Connexion" : "Changer de compte")}
+            </button>
+          </Show>
+          <Show when={!props.anonymous || !props.onConnect || props.error}>
+            <a href="#/settings">{t("Connexion et bibliothèques")}</a>
+          </Show>
+        </span>
       </EmptyState>
     </Show>
   );
