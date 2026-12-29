@@ -1,7 +1,7 @@
 import { locale, t } from "../../i18n";
 import type { ImageFacts } from "../../library/detail-format";
 
-export type EntryKind = "directory" | "audio" | "video" | "pdf" | "image" | "file" | "link";
+export type EntryKind = "directory" | "audio" | "pdf" | "image" | "file" | "link";
 export interface DirectoryRef {
   id: string;
   rootId: string;
@@ -144,7 +144,7 @@ export function admitPage(
       entry.rootId !== rootId ||
       entry.parentId !== id ||
       !entry.name ||
-      !["directory", "audio", "video", "pdf", "image", "file", "link"].includes(entry.kind) ||
+      !["directory", "audio", "pdf", "image", "file", "link"].includes(entry.kind) ||
       seen.has(entry.id) ||
       (entry.readable !== undefined && typeof entry.readable !== "boolean") ||
       (entry.size !== undefined && (!Number.isSafeInteger(entry.size) || entry.size < 0)) ||
@@ -167,21 +167,10 @@ export function admitPage(
   if ((previous?.entries.length ?? 0) + page.entries.length > 20000)
     throw Error(t("Limite de 20 000 éléments chargés atteinte."));
 }
-/**
- * Aède files some video containers under audio or plain files. MP4 and WebM stay as reported because
- * a library also holds audio in them; the other containers are never offered as tracks to play.
- */
-export function presentedEntry(entry: FolderEntry): FolderEntry {
-  return (entry.kind === "audio" || entry.kind === "file") &&
-    /\.(mkv|m4v|mov|avi|vob|m2ts|mts|mpe?g|wmv|flv|ogv)$/i.test(entry.name)
-    ? { ...entry, kind: "video" }
-    : entry;
-}
 export const entryIcon = (kind: EntryKind) =>
   ({
     directory: "folder",
     audio: "playlist",
-    video: "video",
     pdf: "book",
     image: "image",
     file: "document",
@@ -190,7 +179,7 @@ export const entryIcon = (kind: EntryKind) =>
 export function sizeLabel(bytes: number | undefined): string {
   if (bytes === undefined) return "—";
   const units =
-    locale() === "en" ? ["B", "KiB", "MiB", "GiB", "TiB"] : ["o", "Kio", "Mio", "Gio", "Tio"];
+    locale() === "fr" ? ["o", "Kio", "Mio", "Gio", "Tio"] : ["B", "KiB", "MiB", "GiB", "TiB"];
   let n = bytes,
     i = 0;
   while (n >= 1024 && i < units.length - 1) {
@@ -202,12 +191,13 @@ export function sizeLabel(bytes: number | undefined): string {
 
 /** Human-readable kinds shared by rows and inspector; unknown metadata is never inferred. */
 export const entryKindLabel = (kind: EntryKind): string =>
-  ({
-    directory: t("Dossier"),
-    audio: t("Audio"),
-    video: t("Vidéo"),
-    pdf: "PDF",
-    image: t("Image"),
-    file: t("Fichier"),
-    link: t("Lien"),
-  })[kind];
+  t(
+    {
+      directory: "Dossier",
+      audio: "Audio",
+      pdf: "PDF",
+      image: "Image",
+      file: "Fichier",
+      link: "Lien",
+    }[kind],
+  );

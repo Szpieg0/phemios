@@ -1,4 +1,4 @@
-import { t, type Language } from "../i18n";
+import { t } from "../i18n";
 /** Read-only bounded DVD observation; local paths and VLC options remain native. */
 export interface DvdMedia {
   name: string;
@@ -66,7 +66,7 @@ export function dvdSources(raw: unknown): DvdSource[] {
 export type DvdAction =
   | { kind: "sources" }
   | { kind: "activate"; id: string }
-  | { kind: "select"; source_kind: "disc" | "iso" | "folder"; language: Language }
+  | { kind: "select"; source_kind: "disc" | "iso" | "folder" }
   | {
       kind: "start";
       token: string;

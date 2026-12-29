@@ -17,6 +17,7 @@ import { parseTrackDetail } from "../library/track-detail";
 import type { AlbumAudioFormat } from "../library/album-format";
 import { playbackDspOutput } from "../components/playback-dsp-scope";
 import { isNative, radioStoreListing, requestAede } from "../platform/desktop";
+import { PlaybackAmbience } from "../components/PlaybackAmbience";
 import { PlaybackViewActions } from "../components/PlaybackViewActions";
 import { useViewSession } from "../navigation/ViewSession";
 import { Feedback } from "../components/Feedback";
@@ -236,6 +237,7 @@ export function PlaybackPage(props: {
       setError(String(failure));
     }
   }
+  const dspOutput = () => playbackDspOutput(library, isNative());
   function visualControls() {
     return (
       <PlaybackVisualControls
@@ -247,7 +249,7 @@ export function PlaybackPage(props: {
             library.annotations[player.current()!.album!.reference]?.album_dsp
           )
         }
-        correctionBypassed={playbackDspOutput(library, isNative()) !== "local"}
+        correctionBypassed={dspOutput() !== "local"}
         scene={scene()}
         lyricsVisible={playbackWords(scene(), ordinaryLyrics(), floatingLyrics())}
         synced={lyrics()?.synced}
@@ -306,6 +308,26 @@ export function PlaybackPage(props: {
           >
             <Show when={!video.current() && !station() && !episode() && scene() === "dsp"}>
               <PlaybackDspReset />
+            </Show>
+            <Show
+              when={
+                props.visible &&
+                isNative() &&
+                !video.current() &&
+                !station() &&
+                !episode() &&
+                !player.isCd()
+              }
+            >
+              <PlaybackAmbience
+                value={player.ambience.value()}
+                available={dspOutput() === "local"}
+                canActivate={dspOutput() === "off" && player.policy() === "without-effects"}
+                busy={player.busy() || player.outputProfiles.busy()}
+                error={player.ambience.error()}
+                onChange={(value) => void player.ambience.choose(value)}
+                onActivate={() => void player.choosePolicy("dsp")}
+              />
             </Show>
           </PlaybackViewActions>
         </Show>

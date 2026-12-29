@@ -5,6 +5,7 @@ import {
   type TrackSourceFile,
 } from "./album-storage";
 import { t } from "../i18n";
+import { presentationRead } from "./presentation-read";
 import { requestAede } from "../platform/desktop";
 import type { Track, AccountSession } from "./server";
 import { referenceSource } from "./sources";
@@ -63,22 +64,20 @@ export async function albumTrackDetails(
   let total: number | undefined, stamp: number | undefined;
   do {
     if (admission && !admission.current()) return { tracks: [], storage: undefined };
-    const page = object(
-      await requestAede(
-        "/api/v1/presentation/tracks",
-        {
-          ref: reference,
-          ...(artist ? { artist } : {}),
-          offset: String(tracks.length),
-          limit: "50",
-        },
-        "GET",
-        null,
-        referenceSource(reference),
-        admission?.owner,
-      ),
+    const raw = await presentationRead(
+      "/api/v1/presentation/tracks",
+      {
+        ref: reference,
+        ...(artist ? { artist } : {}),
+        offset: String(tracks.length),
+        limit: "50",
+      },
+      referenceSource(reference),
+      admission?.owner,
+      admission?.current ?? (() => true),
     );
     if (admission && !admission.current()) return { tracks: [], storage: undefined };
+    const page = object(raw);
     const nextStorage = parseAlbumStorage(page.storage),
       nextStamp = JSON.stringify(nextStorage) ?? "";
     if (storageStamp !== undefined && storageStamp !== nextStamp)

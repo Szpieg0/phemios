@@ -1,3 +1,4 @@
+import { defaultPreferences } from "./preferences";
 import { saveToolPreferences, readToolPreferences } from "./tool-preferences";
 import { defaultHomeSettings } from "../home/settings";
 import { expect, it } from "vitest";
@@ -51,6 +52,7 @@ it("round-trips renamed menus, hidden order, shortcuts and language without nati
       labels: { doctor: "Mon diagnostic" },
     }),
   );
+  from.setItem("phemios.appearance", JSON.stringify({ ...defaultPreferences, language: "fr" }));
   from.setItem("private-key", "not portable");
   const raw = exportPreferenceBackup(from);
   expect(raw).not.toContain("not portable");

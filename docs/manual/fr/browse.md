@@ -22,6 +22,8 @@ Dans Pays, tournez ou zoomez le globe. Commande sur Mac, ou Contrôle sur Window
 
 Le champ en haut de l’App lance une recherche transverse après Entrée : artistes, albums, pistes, collections et M3U. La vue de résultats distingue Local et Serveur et permet de choisir un type. Cochez **Inclure les radios et podcasts sur Internet** pour ces fournisseurs ; sélectionner leur type active cette option. Revenir en arrière conserve les filtres de la vue précédente. Le bouton de recherche avancée reste séparé. La loupe ouvre la recherche avancée : titres, artistes, années, formats, fréquence, profondeur de bits, notes, tags et favoris peuvent se combiner. Le résultat peut devenir une [collection](your-music.md). Les champs non renseignés restent inconnus, pas égaux à zéro.
 
+Si une bibliothèque ne trouve rien dans les catégories demandées après validation par Entrée, un moteur Aède compatible peut afficher des **Résultats proches** pour les artistes, albums et pistes. Par exemple, \`Matalica\` peut retrouver **Metallica**. Chaque bibliothèque propose jusqu’à 50 suggestions par catégorie. Vous pouvez les ouvrir ou les écouter. Pour créer une collection, relancez la recherche avec l’orthographe corrigée.
+
 Un clic sur l’année d’un album retire les autres critères : ajouts récents, compositeurs, pays, genres et recherche. La fiche d’un label présente directement ses albums, par ordre chronologique. Les barres des réglettes comptent les albums de la vue courante, y compris les compilations et les albums sans artiste identifié.
 
 ## Collections manuelles

@@ -10,7 +10,7 @@ npm run site:check
 python3 -m http.server 1439 --bind 127.0.0.1 --directory dist-site
 ```
 
-Open `http://127.0.0.1:1439/`. English is under `en/`; the manual starts at `docs/fr/` or `docs/en/`. MCP has its own three-page bilingual section at `mcp/fr/` and `mcp/en/`, authored under `docs/mcp/`. Storybook, Rustdoc and TypeScript documentation are copied into `components/`, `rust/` and `typescript/`. Relative navigation also supports a project subdirectory.
+Open `http://127.0.0.1:1439/`. The homepage uses French for French browser locales and English otherwise. The FR and EN links save an explicit choice in this browser. English is under `en/`. The manual starts at `docs/fr/` or `docs/en/`. MCP has its own three-page bilingual section at `mcp/fr/` and `mcp/en/`, authored under `docs/mcp/`. Storybook, Rustdoc and TypeScript documentation are copied into `components/`, `rust/` and `typescript/`. Relative navigation also supports a project subdirectory.
 
 Serve `dist-site`, not the source `site` folder: the latter intentionally contains no generated manual or technical output.
 

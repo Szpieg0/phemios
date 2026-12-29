@@ -1,6 +1,24 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { readPreferences, defaultPreferences } from "./preferences";
 describe("appearance persistence", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["fr-CA", "fr"],
+    ["en-GB", "en"],
+    ["pl-PL", "en"],
+    ["", "en"],
+  ])("uses the system locale %s on a fresh profile", (system, expected) => {
+    vi.stubGlobal("window", { navigator: { language: system, languages: [system, "fr-FR"] } });
+    expect(readPreferences({ getItem: () => null }).language).toBe(expected);
+  });
+
+  it("preserves a saved French choice on an English system", () => {
+    vi.stubGlobal("window", { navigator: { language: "en-US" } });
+    const saved = { ...defaultPreferences, language: "fr" };
+    expect(readPreferences({ getItem: () => JSON.stringify(saved) }).language).toBe("fr");
+  });
+
   it("uses original colours only when no preferences were saved", () => {
     expect(readPreferences({ getItem: () => null })).toEqual(defaultPreferences);
   });

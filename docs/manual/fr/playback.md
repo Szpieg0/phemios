@@ -36,6 +36,16 @@ Dans cette même section, ouvrez **Rechercher des profils AutoEq**. Saisissez un
 
 Choisissez la variante de mesure exacte, puis Télécharger et prévisualiser la correction. Seul le fichier paramétrique public choisi est demandé ; une sélection en cache fonctionne hors ligne. Une convolution chargée demande une combinaison explicite. Contrôlez les courbes, le préampli global et l’origine/révision avant Appliquer à la lecture. Rechercher ou télécharger n’applique rien et ne remplace aucun préréglage nommé. Les erreurs de réglages, de réseau ou de cache conservent le brouillon précédent ; un échec de recherche n’empêche pas d’appliquer un brouillon valide.
 
+## Ambiances sonores
+
+Dans la vue **Lecture** de l’application de bureau, cliquez sur le casque en haut à droite. Si vous écoutez en mode **Sans DSP**, cliquez sur **Activer le mode DSP**. Choisissez **Vinyle** pour le souffle et les craquements du sillon ou **Radio FM** pour les parasites et les variations de réception.
+
+Réglez **Intensité** pendant l’écoute. À 0 %, l’effet devient silencieux. Choisissez **Aucune** pour le désactiver en conservant votre niveau. Phémios mémorise ces deux réglages sur cet appareil. L’ambiance suit le volume et les pauses.
+
+Phémios renforce l’ambiance dans les passages denses et la rend plus discrète quand la musique se calme. Les craquements du vinyle se regroupent par moments, comme sur une zone plus usée du disque. En FM, les périodes de réception claire alternent avec des salves de parasites dont la durée et le volume varient. Certaines s’accompagnent d’un sifflement. L’ambiance continue d’évoluer d’une piste à l’autre.
+
+Ces effets concernent les pistes de la bibliothèque lues en mode DSP local. Les fichiers restent intacts. Le CD physique, le PCM entier, le DoP, HQPlayer et les lecteurs réseau qui reçoivent le fichier original conservent leur propre sortie.
+
 ## Lecture gapless
 
 Dans l’App desktop, les listes de lecture de bibliothèque préchargent la piste suivante et conservent une sortie audio continue sur les formats et sorties compatibles. Les pistes peuvent ainsi s’enchaîner sans silence ajouté, y compris en mode Sans DSP. Le gapless ne mélange pas deux morceaux : le fondu est un réglage distinct.

@@ -120,6 +120,28 @@ it("adapts a navigation release detail without requiring presentation-only field
     { ...raw, tracks: ["track:@phemios/server/foreign"] },
     { ...raw, album_artist: "artist:@phemios/server/foreign" },
     { ...raw, year: "unknown" },
+    { ...raw, cover_available: "true" },
   ])
     expect(() => albumFromDetail(bad, raw.reference)).toThrow();
+});
+
+it("shows a cover held in the audio files when Aède reports it, without inventing one", () => {
+  const detail = (fields: object) =>
+    albumFromDetail(
+      {
+        kind: "release",
+        reference: "release:fixture",
+        title: "Fixture",
+        year: 2001,
+        album_artist: null,
+        tracks: ["track:one"],
+        ...fields,
+      },
+      "release:fixture",
+    ).cover;
+  expect(detail({ cover_path: null, cover_available: true })).toBe(true);
+  expect(detail({ cover_path: "/music/cover.jpg", cover_available: false })).toBe(false);
+  // Engines without the field only ever described images beside the music.
+  expect(detail({ cover_path: "/music/cover.jpg" })).toBe(true);
+  expect(detail({ cover_path: null })).toBe(false);
 });

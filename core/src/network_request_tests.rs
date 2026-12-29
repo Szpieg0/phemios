@@ -531,3 +531,27 @@ fn network_dsp_requests_keep_the_shared_profile_and_selection_budget() {
         "Requête trop grande."
     );
 }
+
+#[test]
+fn access_check_retries_only_explicit_temporary_contention() {
+    for path in ["/api/me/v1/parental", "/api/auth/v1/session"] {
+        for (status, body, retry) in [
+            (503, REQUEST_LIMIT, true),
+            (503, "", true),
+            (503, "not json", false),
+            (429, "", false),
+            (503, r#"{"error":{"code":"accounts_unavailable"}}"#, false),
+            (503, r#"{"error":{"code":"request_timeout"}}"#, false),
+            (429, r#"{"error":{"code":"login_limited"}}"#, false),
+            (401, REQUEST_LIMIT, false),
+            (403, REQUEST_LIMIT, false),
+        ] {
+            let fixture = super::test_support::busy_with_body(status, body);
+            let result = fixture.client.request("GET", path, &[], None);
+            fixture.stop.send(()).unwrap();
+            let paths = fixture.worker.join().unwrap();
+            assert_eq!(paths.len(), if retry { 2 } else { 1 }, "{path}: {body}");
+            assert_eq!(result.is_ok(), retry, "{path}: {body}");
+        }
+    }
+}

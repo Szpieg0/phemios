@@ -67,35 +67,39 @@ impl Client {
         let started = Instant::now();
         let url = format!("{}{}", self.server, path);
         let response = if method == "GET" {
-            read_response(
-                || {
-                    let mut request = self
-                        .agent
-                        .get(&url)
-                        .header("Authorization", format!("Bearer {}", self.token));
-                    if playback_preparation {
-                        request = request.header("x-aede-playback-preparation", "1");
-                    }
-                    for (key, value) in query {
-                        request = request.query(key, value);
-                    }
-                    let attempt = Instant::now();
-                    let response = request.call();
-                    crate::diagnostics::http(
-                        method,
-                        path,
-                        response
-                            .as_ref()
-                            .ok()
-                            .map(|response| response.status().as_u16()),
-                        response.as_ref().err().map(|_| "transport_error"),
-                        attempt.elapsed(),
-                    );
-                    response.map_err(|_| "Impossible de joindre Aède.".to_string())
-                },
-                &current,
-            )
-            .map(|response| (response, None))
+            let send = |budget: Option<Duration>| {
+                let mut request = self
+                    .agent
+                    .get(&url)
+                    .header("Authorization", format!("Bearer {}", self.token));
+                if playback_preparation {
+                    request = request.header("x-aede-playback-preparation", "1");
+                }
+                for (key, value) in query {
+                    request = request.query(key, value);
+                }
+                if let Some(remaining) = budget {
+                    request = request.config().timeout_global(Some(remaining)).build();
+                }
+                let attempt = Instant::now();
+                let response = request.call();
+                crate::diagnostics::http(
+                    method,
+                    path,
+                    response
+                        .as_ref()
+                        .ok()
+                        .map(|response| response.status().as_u16()),
+                    response.as_ref().err().map(|_| "transport_error"),
+                    attempt.elapsed(),
+                );
+                response.map_err(|_| "Impossible de joindre Aède.".to_string())
+            };
+            if matches!(path, "/api/auth/v1/session" | "/api/me/v1/parental") {
+                access_response(|budget| send(Some(budget)), &current)
+            } else {
+                read_response(|| send(None), &current).map(|response| (response, None))
+            }
         } else if method == "DELETE" {
             let mut request = self
                 .agent
@@ -234,7 +238,7 @@ impl Client {
         current()?;
         if !response.status().is_success() {
             let status = response.status().as_u16();
-            let detail = if retry_scan && status == 503 {
+            let detail = if detail.is_some() || (retry_scan && status == 503) {
                 detail
             } else {
                 response_error_detail(&mut response)
@@ -289,6 +293,66 @@ fn response_error_detail(response: &mut ureq::http::Response<ureq::Body>) -> Opt
         .and_then(|bytes| serde_json::from_slice(&bytes).ok())
 }
 
+type HttpReply = ureq::http::Response<ureq::Body>;
+
+/// One retry owner for access reads, adapted from @Szpieg0's Phémios PR #4.
+/// Keep the last confirmed policy in force while this one request is pending.
+/// A real denial, invalid policy or transport failure must reach the caller immediately.
+fn access_response(
+    send: impl Fn(Duration) -> Result<HttpReply, String>,
+    current: impl Fn() -> Result<(), String>,
+) -> Result<(HttpReply, Option<Value>), String> {
+    let deadline = Instant::now() + Duration::from_secs(9);
+    let mut delays = [1, 2, 4].as_slice();
+    loop {
+        current()?;
+        let remaining = deadline
+            .checked_duration_since(Instant::now())
+            .filter(|time| !time.is_zero())
+            .ok_or_else(|| failure(503))?;
+        let mut reply = send(remaining)?;
+        current()?;
+        if !matches!(reply.status().as_u16(), 429 | 503) {
+            return Ok((reply, None));
+        }
+        // A legacy server can send an explicitly empty 503. Give that response
+        // one short recheck, never the extended wait for typed overload.
+        let empty = reply.status().as_u16() == 503
+            && reply
+                .headers()
+                .get("content-length")
+                .is_some_and(|length| length == "0")
+            && !reply.headers().contains_key("transfer-encoding");
+        let detail = response_error_detail(&mut reply);
+        let busy = matches!(
+            detail
+                .as_ref()
+                .and_then(|value| value["error"]["code"].as_str()),
+            Some("request_limit" | "authentication_busy" | "inspection_busy" | "personal_busy")
+        );
+        let delay = if delays.len() == 3 && empty {
+            delays = &[];
+            Some(Duration::from_millis(150))
+        } else {
+            delays
+                .split_off_first()
+                .copied()
+                .filter(|_| busy)
+                .map(Duration::from_secs)
+        };
+        let Some(delay) = delay.filter(|delay| Instant::now() + *delay < deadline) else {
+            return Ok((reply, detail));
+        };
+        drop(reply);
+        // Retiring a session should not tie up a native worker for four seconds.
+        let wake = Instant::now() + delay;
+        while let Some(left) = wake.checked_duration_since(Instant::now()) {
+            current()?;
+            std::thread::sleep(left.min(Duration::from_millis(100)));
+        }
+    }
+}
+
 /// Keep retry admission generic so artwork can retain its own transport diagnostics.
 pub(super) fn read_response<E>(
     call: impl Fn() -> Result<ureq::http::Response<ureq::Body>, E>,
@@ -304,16 +368,19 @@ fn retry_when<T, E>(
     current: impl Fn() -> Result<(), E>,
     busy: impl Fn(&T) -> bool,
 ) -> Result<T, E> {
+    let started = Instant::now();
     for attempt in 0..4 {
         current()?;
         let response = call();
         current()?;
         let response = response?;
-        if !busy(&response) {
+        // A server-side queue may have already spent the entire short retry window.
+        let delay = Duration::from_millis(150 << attempt);
+        if !busy(&response) || started.elapsed() + delay > Duration::from_secs(3) {
             return Ok(response);
         }
         drop(response);
-        std::thread::sleep(Duration::from_millis(150 << attempt));
+        std::thread::sleep(delay);
     }
     current()?;
     let response = call();

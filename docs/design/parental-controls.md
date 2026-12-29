@@ -93,6 +93,10 @@ Pure policy parsing, exact owner/revision administration, artist selection and s
 
 Relevant implementations are `src/library/parental-controls.ts`, `parental-admin.ts`, `parental-access.ts` and `parental-media.ts`, `src/views/SettingsParental.tsx`, the narrow native policies in `core/src/network_parental.rs`, and Aède's `aede-core::parental` module. See [local engine and settings](local-engine.md), [radio transport](radio-tuner.md) and [podcasts](podcasts.md) for the underlying account and media contracts.
 
-## Short contention
+## Short bursts and access checks
 
-The access check retries an explicit "busy" reply after one, two and four seconds. The last confirmed policy stays enforced meanwhile. Access closes if Aède is still busy after these retries, and any other failure closes it immediately.
+The managed engine reserves capacity for session and parental status reads. Phémios follows [Dominik (@Szpieg0)'s access-check proposal in PR #4](https://github.com/craft-and-code/phemios/pull/4) in the native client. One access GET owns the retry sequence. It waits 1, 2 and 4 seconds after explicit temporary capacity errors, with a nine-second overall budget per GET including network time. A legacy HTTP 503 with an explicitly empty body gets one 150 ms recheck. This never extends the typed retry sequence. The pending check retains only the last confirmed policy for that exact login. First access still requires a successful check. Account replacement retires the wait. Denials, invalid data and other failures follow the normal access refusal path immediately. Persistent overload ends in the same refusal. UI checks never add a second access retry loop.
+
+Album track pages, artist discographies and linked artist panels share identical in-flight reads only within one source and login. Up to three requests run per source. Retired views lose pending work before dispatch and discard late replies. This scheduling excludes writes, access checks and playback.
+
+The managed burst regression uses a disposable library, two test accounts and the development engine. The optional ignored test `managed_burst_preserves_native_playback_during_scan` opens the default output with silent 48 kHz PCM and checks playback progression and session revocation. Set `PHEMIOS_TRANSFER_ENGINE` to the local Aède executable and run `cargo test -p phemios --lib managed_burst -- --include-ignored --test-threads=1 --nocapture` for both cases.

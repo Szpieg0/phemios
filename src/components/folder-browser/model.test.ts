@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { changeLanguage } from "../../i18n";
 import {
   admitPage,
-  entryKindLabel,
   selectEntries,
   visibleEntries,
   sizeLabel,
@@ -113,17 +111,4 @@ describe("folder model", () => {
 it("does not treat malformed access flags as an allowed folder", () => {
   const bad = e("folder", { kind: "directory", readable: "false" as unknown as boolean });
   expect(() => admitPage(page([bad]), "r", "r")).toThrow();
-});
-
-it("follows the interface language for kinds and sizes", () => {
-  try {
-    changeLanguage("en");
-    expect(entryKindLabel("directory")).toBe("Folder");
-    expect(sizeLabel(1.5 * 1024 ** 2)).toBe("1.5 MiB");
-    changeLanguage("fr");
-    expect(entryKindLabel("directory")).toBe("Dossier");
-    expect(sizeLabel(1.5 * 1024 ** 2)).toBe("1,5 Mio");
-  } finally {
-    changeLanguage("fr");
-  }
 });

@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 type TestElement = { tag: string; textContent: string; onclick?: () => void };
 
-function environment(reveal?: Animation) {
+function environment(reveal?: Animation, language = "en-US") {
   const root = {
     className: "",
     inert: true,
@@ -15,8 +15,12 @@ function environment(reveal?: Animation) {
     },
   };
   let removed = false;
+  const documentElement = { lang: "" };
+  const tagline = { textContent: "" };
   const signal = {
-    querySelector: () => ({ getAnimations: () => (reveal ? [reveal] : []) }),
+    setAttribute: vi.fn(),
+    querySelector: (selector: string) =>
+      selector === "p" ? tagline : { getAnimations: () => (reveal ? [reveal] : []) },
     remove: vi.fn(() => {
       removed = true;
     }),
@@ -24,6 +28,7 @@ function environment(reveal?: Animation) {
   const listeners = new Map<string, unknown>();
   const reload = vi.fn();
   vi.stubGlobal("document", {
+    documentElement,
     getElementById: (id: string) =>
       id === "root" ? root : id === "startup-signal" && !removed ? signal : null,
     querySelector: () => null,
@@ -36,12 +41,13 @@ function environment(reveal?: Animation) {
     }),
   });
   vi.stubGlobal("window", {
+    navigator: { language },
     addEventListener: (name: string, listener: unknown) => listeners.set(name, listener),
     removeEventListener: (name: string) => listeners.delete(name),
   });
   vi.stubGlobal("location", { reload });
   vi.spyOn(console, "error").mockImplementation(() => {});
-  return { root, listeners, reload, signal };
+  return { root, listeners, reload, signal, documentElement, tagline };
 }
 
 afterEach(() => {
@@ -65,6 +71,31 @@ it("replaces a failed module import with an error and a working reload action", 
   expect(reload).toHaveBeenCalledOnce();
   await vi.waitFor(() => expect(listeners.size).toBe(0));
 });
+
+it.each([
+  [
+    "fr-CA",
+    "fr",
+    "Démarrage de Phémios",
+    "Le son prend vie avec Aède",
+    "Phémios n’a pas pu démarrer",
+  ],
+  ["pl-PL", "en", "Starting Phémios", "Sound comes to life with Aède", "Phémios could not start"],
+])(
+  "localizes startup and an early failure for %s",
+  async (locale, lang, label, caption, heading) => {
+    const { root, signal, documentElement, tagline } = environment(undefined, locale);
+    vi.doMock("./main", () => {
+      throw new Error("Import failed");
+    });
+    await import("./bootstrap");
+    await vi.waitFor(() => expect(root.children).toHaveLength(4));
+    expect(documentElement.lang).toBe(lang);
+    expect(signal.setAttribute).toHaveBeenCalledWith("aria-label", label);
+    expect(tagline.textContent).toBe(caption);
+    expect(root.children[0]?.textContent).toBe(heading);
+  },
+);
 
 it("leaves a successful application intact and retires startup-only listeners", async () => {
   const { root, listeners, signal } = environment();

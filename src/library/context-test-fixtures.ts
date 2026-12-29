@@ -6,7 +6,7 @@ let dispose: (() => void) | undefined;
 beforeEach(() => {
   vi.useFakeTimers();
   const values = new Map<string, string>();
-  vi.stubGlobal("window", new EventTarget());
+  vi.stubGlobal("window", Object.assign(new EventTarget(), { navigator: { language: "fr-FR" } }));
   vi.stubGlobal(
     "document",
     Object.assign(new EventTarget(), { documentElement: { style: { setProperty: vi.fn() } } }),

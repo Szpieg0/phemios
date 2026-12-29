@@ -22,6 +22,8 @@ In Countries, rotate or zoom the globe. Command on Mac, or Control on Windows/Li
 
 General search covers the catalogue; Your music views provide context-specific searching. The magnifier opens Advanced search: combine titles, artists, years, formats, sample rates, bit depths, ratings, tags and favourites. Turn results into a [collection](your-music.md). Missing metadata remains unknown rather than zero.
 
+Press Enter to search. If a library finds nothing in the requested categories, a compatible Aède engine can show **Close matches** for artists, albums and tracks. For example, searching for \`Matalica\` can find **Metallica**. Suggestions are limited to 50 per category and library. You can open or play them. Search again with the correct spelling to create a collection.
+
 Opening an album year clears unrelated recent-addition, composer, country, genre and text criteria. A label detail presents its albums directly in chronological order. Rail counts follow the current catalogue view, including compilations and albums with no identified artist.
 
 ## Manual collections

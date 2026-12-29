@@ -1,5 +1,5 @@
 import { interfacePreferences } from "./library/account-preferences";
-import { applyPreferences, readPreferences } from "./library/preferences";
+import { applyPreferences, initialPreferences, readPreferences } from "./library/preferences";
 import { render } from "solid-js/web";
 import { createSignal } from "solid-js";
 import { LibraryProvider } from "./library/context";
@@ -9,6 +9,7 @@ import "./styles.css";
 try {
   applyPreferences(readPreferences(interfacePreferences));
 } catch (error) {
+  applyPreferences(initialPreferences());
   console.error("Appearance preferences could not be restored", error);
 }
 const root = document.getElementById("root");

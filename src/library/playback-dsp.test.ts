@@ -1207,3 +1207,26 @@ it("uses the actual active DSP route during an output switch and the selected ro
   status = "idle";
   expect(playbackDspOutput(library, true)).toBe("local");
 });
+
+it("restores local ambience ahead of a catalogue start and never sends it to the browser output", async () => {
+  const saved = { kind: "fm", intensity: 30 };
+  localStorage.setItem("phemios.ambience.v1", JSON.stringify(saved));
+  for (const native of [true, false]) {
+    await createRoot(async (dispose) => {
+      vi.mocked(playbackControl).mockClear();
+      vi.mocked(playbackStart).mockClear();
+      const p = player(() => true, native);
+      await p.choosePolicy("dsp");
+      await p.start(tracks, album, "Artist");
+      const calls = vi.mocked(playbackControl).mock;
+      const i = calls.calls.findIndex(([name]) => name === "ambience");
+      if (native) {
+        expect(calls.calls[i]).toEqual(["ambience", saved]);
+        expect(calls.invocationCallOrder[i]).toBeLessThan(
+          vi.mocked(playbackStart).mock.invocationCallOrder[0]!,
+        );
+      } else expect(i).toBe(-1);
+      dispose();
+    });
+  }
+});

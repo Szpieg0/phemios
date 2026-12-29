@@ -8,7 +8,6 @@ import {
   type ParentalReason,
 } from "./parental-controls";
 import type { AccountSession, Snapshot } from "./server";
-import { afterAedeReadContention } from "./aede-read-contention";
 import { liveParentalCapability } from "./parental-account";
 import type { SourceId } from "./sources";
 export type ExternalParentalMedia = { kind: "radio" } | { kind: "podcast"; feed: string };
@@ -25,8 +24,6 @@ export function parentalMessage(reason: ParentalReason | null): string {
     }[reason ?? "policy_unavailable"],
   );
 }
-// One busy reply is not a revoked session. The last confirmed policy stays enforced during these retries.
-const contentionDelays = [1000, 2000, 4000];
 /** Policy reads belong to an exact session; private drafts and public snapshots are never an authority. */
 export function createParentalAccess(input: {
   session: (source: SourceId) => AccountSession | undefined;
@@ -81,23 +78,19 @@ export function createParentalAccess(input: {
       if (!alive || input.session(source) !== owner)
         throw Error(t("Session remplacée ou déconnectée. Reconnectez-vous."));
     };
-    const admittedRead = async (path: string) => {
-      const value = await afterAedeReadContention(
-        () => request(path, {}, "GET", null, source, owner),
-        () => alive && input.session(source) === owner,
-        contentionDelays,
-      );
-      current();
-      return value;
-    };
     try {
       current();
       const needsPolicy =
         supported(owner) ||
-        liveParentalCapability(await admittedRead("/api/auth/v1/session"), owner);
+        liveParentalCapability(
+          await request("/api/auth/v1/session", {}, "GET", null, source, owner),
+          owner,
+        );
+      current();
       const value = needsPolicy
-        ? parseParentalStatus(await admittedRead("/api/me/v1/parental"))
+        ? parseParentalStatus(await request("/api/me/v1/parental", {}, "GET", null, source, owner))
         : undefined;
+      current();
       if (value && value.owner !== owner.account.id)
         throw Error(t("Contrôle parental Aède invalide."));
       const priorRecord = untrack(() => record(source)),

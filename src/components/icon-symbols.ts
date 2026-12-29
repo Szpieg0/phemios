@@ -33,6 +33,7 @@ import ArrowDownWideNarrow from "lucide-solid/icons/arrow-down-wide-narrow";
 import ArrowLeft from "lucide-solid/icons/arrow-left";
 import ArrowRight from "lucide-solid/icons/arrow-right";
 import ArrowUp from "lucide-solid/icons/arrow-up";
+import Headphones from "lucide-solid/icons/headphones";
 import AudioWaveform from "lucide-solid/icons/audio-waveform";
 import Bold from "lucide-solid/icons/bold";
 import BookOpen from "lucide-solid/icons/book-open";
@@ -88,6 +89,7 @@ import MicVocal from "lucide-solid/icons/mic-vocal";
 import Minus from "lucide-solid/icons/minus";
 import MonitorOff from "lucide-solid/icons/monitor-off";
 import Cast from "lucide-solid/icons/cast";
+import Captions from "lucide-solid/icons/captions";
 import Airplay from "lucide-solid/icons/airplay";
 import MonitorPlay from "lucide-solid/icons/monitor-play";
 import Mountain from "lucide-solid/icons/mountain";
@@ -149,6 +151,7 @@ const symbols = new Map<string, LucideIcon>(
     airplay: Airplay,
     cast: Cast,
     dsp: CircleGauge,
+    ambience: Headphones,
     ipod: Smartphone,
     "ipod-nano": RectangleVertical,
     "ipod-touch": Smartphone,
@@ -201,6 +204,7 @@ const symbols = new Map<string, LucideIcon>(
     landscape: Mountain,
     "lyrics-timed": FileClock,
     "lyrics-unknown": FileQuestionMark,
+    "lyrics-floating": Captions,
     lyrics: FileText,
     document: FileText,
     diagnostic: FileText,

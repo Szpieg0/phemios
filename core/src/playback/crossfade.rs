@@ -22,6 +22,7 @@ struct Mixer<'a> {
     speakers_admitted: bool,
     client: &'a Client,
     processing: Processing,
+    ambience: super::ambience::Ambience,
     post: Option<super::post_processing::Post>,
     filter_token: Option<Arc<()>>,
     delivered: u64,
@@ -222,6 +223,12 @@ impl Mixer<'_> {
                         .as_array_mut()
                         .ok_or("Observations DSP invalides.")?
                         .push(serde_json::json!("crossfade"));
+                }
+                if let Some(effect) = self.ambience.effect() {
+                    observed.value["effects"]
+                        .as_array_mut()
+                        .ok_or("Observations DSP invalides.")?
+                        .push(serde_json::json!(effect));
                 }
                 Ok::<_, String>(observed)
             })
@@ -761,6 +768,7 @@ impl Mixer<'_> {
                 self.last_source = source;
             }
             if let Some(post) = &mut self.post {
+                self.ambience.mix(&self.signals.ambience, &mut frame);
                 post.push(
                     frame,
                     f64::from_bits(self.signals.volume.load(Ordering::Relaxed)),
@@ -878,6 +886,7 @@ pub(super) fn stream(
         state,
         signals,
         processing: Processing::with_quality(output.rate, current.settings.render.quality),
+        ambience: super::ambience::Ambience::new(output.rate),
         post,
         filter_token: None,
         delivered: 0,

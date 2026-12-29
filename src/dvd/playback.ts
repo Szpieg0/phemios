@@ -1,7 +1,8 @@
+import { t } from "../i18n";
+import { nativeMessage } from "../i18n/native-message";
 import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js";
 import { dvdRequest, isNative } from "../platform/desktop";
 import type { AccountSession } from "../library/server";
-import { locale, t } from "../i18n";
 import type { SourceId } from "../library/sources";
 import {
   dvdSources,
@@ -173,7 +174,6 @@ export function createDvdPlayback(options: {
       const raw = (await call(ticket.source, ticket.owner, {
         kind: "select",
         source_kind: kind,
-        language: locale(),
       })) as { token?: unknown } | null;
       if (!raw || typeof raw.token !== "string") return;
       if (!ticket.current() || starts !== attempt) {
@@ -308,7 +308,7 @@ export function createDvdPlayback(options: {
         if (current()) {
           const next = dvdSelection(raw);
           setSelection(next);
-          if (next?.media.error) setError(next.media.error);
+          if (next?.media.error) setError(nativeMessage(next.media.error));
         }
       })
       .catch((e) => {

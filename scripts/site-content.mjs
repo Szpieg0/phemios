@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir, cp } from "node:fs/promises";
 import path from "node:path";
-import { downloadButton } from "./site-downloads.mjs";
+import { downloadButton, releaseBadge } from "./site-downloads.mjs";
 
 export const escapeHtml = (value) =>
   String(value)
@@ -96,7 +96,7 @@ export function renderMarkdown(source) {
 
 export function siteHeader(language, prefix, manual = false, slug = "index", section = "manual") {
   const local = manual || section === "mcp";
-  const home = prefix + (language === "en" ? "en/" : "");
+  const home = prefix + (language === "en" ? "en/" : "index.html?lang=fr");
   const guide = manual ? "index.html" : prefix + `docs/${language}/index.html`;
   const counterpart = local
     ? `../${language === "fr" ? "en" : "fr"}/${slug}.html`
@@ -117,6 +117,7 @@ export async function generateSite(root, output, release) {
     recursive: true,
     filter: (file) => !file.endsWith("README.md"),
   });
+  await writeFile(path.join(output, "assets/release-badge.svg"), releaseBadge(release));
   for (const [language, entry] of [
     ["fr", "index.html"],
     ["en", "en/index.html"],

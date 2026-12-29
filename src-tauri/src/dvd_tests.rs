@@ -296,26 +296,3 @@ fn a_cd_refresh_waits_for_dvd_startup_and_rechecks_before_touching_its_source() 
     let result = crate::cd::scan(&cd, &dvd, &Player::default(), Some(&id)).unwrap();
     assert_eq!(result["drives"][0]["disc"]["title"], "Changed");
 }
-
-#[test]
-fn picker_titles_follow_the_requested_interface_language() {
-    let select = |language: &str| {
-        serde_json::from_value::<Action>(serde_json::json!({
-            "kind": "select", "source_kind": "folder", "language": language,
-        }))
-    };
-    for (language, title) in [
-        ("en", "Open a VIDEO_TS folder"),
-        ("fr", "Ouvrir un dossier VIDEO_TS"),
-    ] {
-        let Ok(Action::Select {
-            source_kind,
-            language,
-        }) = select(language)
-        else {
-            panic!("a supported language must be admitted");
-        };
-        assert_eq!(language.picker_title(source_kind), title);
-    }
-    assert!(select("pl").is_err());
-}

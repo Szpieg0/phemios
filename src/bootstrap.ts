@@ -1,7 +1,8 @@
-export {};
+import { applyDocumentLanguage, startupMessages, systemLanguage } from "./i18n/startup-language";
 
 /** Load the application after installing a dependency-free failure screen. */
 let failed = false;
+applyDocumentLanguage(systemLanguage());
 function stopSignal() {
   document.getElementById("startup-signal")?.remove();
   const root = document.getElementById("root");
@@ -26,10 +27,11 @@ function fail(error: unknown) {
     message = document.createElement("p"),
     trace = document.createElement("pre"),
     retry = document.createElement("button");
-  heading.textContent = "Phémios n’a pas pu démarrer";
-  message.textContent = "Une erreur a interrompu le chargement de l’interface.";
+  const copy = startupMessages[document.documentElement.lang === "fr" ? "fr" : "en"];
+  heading.textContent = copy.heading;
+  message.textContent = copy.details;
   trace.textContent = detail;
-  retry.textContent = "Recharger l’interface";
+  retry.textContent = copy.retry;
   retry.onclick = () => location.reload();
   root.className = "startup-failure";
   root.append(heading, message, trace, retry);

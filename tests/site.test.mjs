@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { generateSite, renderMarkdown } from "../scripts/site-content.mjs";
 import { checkSite } from "../scripts/check-site.mjs";
-import { downloadButton } from "../scripts/site-downloads.mjs";
+import { homeLanguage } from "../site/language.js";
+import { downloadButton, releaseBadge } from "../scripts/site-downloads.mjs";
 const root = path.resolve(import.meta.dirname, "..");
 const published = {
   tag_name: "v1.2.3",
@@ -18,17 +19,31 @@ const published = {
   ],
 };
 
+test("the homepage follows French and keeps an explicit language choice", () => {
+  assert.equal(homeLanguage("fr-CA"), "fr");
+  assert.equal(homeLanguage("en-GB"), "en");
+  assert.equal(homeLanguage("pl-PL"), "en");
+  assert.equal(homeLanguage(undefined), "en");
+  assert.equal(homeLanguage("pl-PL", "fr"), "fr");
+  assert.equal(homeLanguage("fr-FR", "en"), "en");
+});
+
 for (const language of ["fr", "en"]) {
   test(`website ${language}: the complete manual has valid navigation, assets and explicit ecosystem links`, async () => {
     const out = await mkdtemp(path.join(tmpdir(), "phemios-site-"));
     try {
       const pages = await generateSite(root, out, published);
       await checkSite(out, { technical: false });
+      const badge = await readFile(path.join(out, "assets/release-badge.svg"), "utf8");
+      assert.ok(badge.includes(">download: v1.2.3</title>"));
       const home = await readFile(
         path.join(out, language === "fr" ? "index.html" : "en/index.html"),
         "utf8",
       );
       assert.match(home, new RegExp(`<html lang="${language}"`));
+      assert.match(home, /<script type="module" src="(?:\.\.\/)?language\.js"><\/script>/);
+      assert.match(home, /[?]lang=fr" lang="fr"/);
+      assert.match(home, /[?]lang=en" lang="en"/);
       assert.match(
         home,
         /\/releases\/download\/v1\.2\.3\/phemios-App-1\.2\.3-macOS-AppleSilicon\.dmg/,
@@ -101,6 +116,7 @@ test("unpublished or malformed releases only offer GitHub fallback links", () =>
     const button = downloadButton("en", release);
     assert.doesNotMatch(button, /data-installer|\/releases\/download\//);
     assert.match(button, /Choose an operating system/);
+    assert.ok(releaseBadge(release).includes(">download: latest release</title>"));
   }
 });
 test("manual rendering keeps literal text and code, rewrites chapter links and refuses executable links", () => {

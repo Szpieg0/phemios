@@ -1,7 +1,7 @@
-import { changeLanguage } from "../i18n";
-import { t } from "../i18n";
+import { changeLanguage, t, type Language } from "../i18n";
+import { systemLanguage } from "../i18n/startup-language";
 export interface Preferences {
-  language: "fr" | "en";
+  language: Language;
   background: string;
   accent: string;
   surface: string;
@@ -12,7 +12,7 @@ export interface Preferences {
   player: string;
 }
 export const defaultPreferences: Preferences = {
-  language: "fr",
+  language: "en",
   background: "#111213",
   accent: "#d8f36a",
   surface: "#1a1c1d",
@@ -22,10 +22,14 @@ export const defaultPreferences: Preferences = {
   sidebar: "#151718",
   player: "#1a1c1d",
 };
+/** Theme colours are fixed; the language of a profile without a selection follows the OS. */
+export function initialPreferences(): Preferences {
+  return { ...defaultPreferences, language: systemLanguage() };
+}
 /** Corrupt preferences are reported; secrets never belong in browser settings. */
 export function readPreferences(storage: Pick<Storage, "getItem">): Preferences {
   const raw = storage.getItem("phemios.appearance");
-  if (!raw) return { ...defaultPreferences };
+  if (!raw) return initialPreferences();
   const value: unknown = JSON.parse(raw);
   if (!value || typeof value !== "object") throw new Error(t("Préférences illisibles."));
   const v = value as Record<string, unknown>;

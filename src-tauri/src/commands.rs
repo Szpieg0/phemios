@@ -38,6 +38,7 @@ pub(crate) fn runtime_info() -> Result<RuntimeInfo, String> {
             "local_application_control_v1",
             #[cfg(target_os = "macos")]
             "media_keys_v1",
+            "interface_language_v1",
             #[cfg(target_os = "macos")]
             "macos_airplay_v1",
             #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
@@ -48,6 +49,9 @@ pub(crate) fn runtime_info() -> Result<RuntimeInfo, String> {
             "native_dvd_pcm64_v1",
             "local_account_init_v1",
             "diagnostic_export",
+            "assistant_v1",
+            "assistant_dj_preview_v1",
+            "assistant_dj_dialogue_v1",
             "audio_chain_diagnostic_v1",
             "support_host_v1",
             "library_tools_v1",

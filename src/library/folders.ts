@@ -6,7 +6,7 @@ import type {
   FolderEntry,
   FolderPage,
 } from "../components/folder-browser/model";
-import { admitPage, presentedEntry } from "../components/folder-browser/model";
+import { admitPage } from "../components/folder-browser/model";
 import { t } from "../i18n";
 export type FolderRead = (
   path: string,
@@ -146,7 +146,7 @@ export function libraryFolderProvider(read: FolderRead, current: () => boolean):
       })) as FolderPage;
       admit();
       admitPage(page, rootId, id);
-      return { ...page, entries: page.entries.map(presentedEntry) };
+      return page;
     },
   };
 }

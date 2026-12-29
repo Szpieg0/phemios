@@ -230,34 +230,3 @@ it("admits Markdown text through the same bounded content reader", async () => {
     });
   }
 });
-
-it("presents video containers as videos instead of tracks that Aède would refuse to play", async () => {
-  const entry = (name: string, kind: string) => ({
-    id: `${root.id}.${Array.from(name, (c) => c.charCodeAt(0).toString(16)).join("")}`,
-    rootId: root.id,
-    parentId: root.id,
-    name,
-    kind,
-  });
-  const page = {
-    location: { ...root, trail: [root] },
-    entries: [
-      entry("Concert.mkv", "audio"),
-      entry("Concert.M4V", "file"),
-      entry("Session.mp4", "audio"),
-      entry("Piste.flac", "audio"),
-      entry("Notes.nfo", "file"),
-    ],
-    revision: "1",
-    nextCursor: null,
-  };
-  const provider = libraryFolderProvider(vi.fn().mockResolvedValue(page), () => true);
-  const listed = await provider.list(root.id, root.id, null, new AbortController().signal);
-  expect(listed.entries.map((value) => value.kind)).toEqual([
-    "video",
-    "video",
-    "audio",
-    "audio",
-    "file",
-  ]);
-});

@@ -14,6 +14,10 @@ The optional native [ListenBrainz service](listenbrainz.md) owns per-account cre
 
 Frontend reloads read the process-owned public identity through the optional `native_session_read` bridge capability. This restores the exact local/server login ticket without persisting a password/bearer or silently choosing another account. Explicit actions and provider disposal retire pending restoration replies. Older native hosts keep the manual Disconnect recovery action when their still-active session refuses a login. New native commands require the next native build; frontend recovery controls remain compatible with already running hosts.
 
+## Native dialog titles
+
+The client only publishes the current interface language to a host advertising \`interface_language_v1\`. The synchronous \`interface_language\` command validates the bridge version and the value (\`fr\` or \`en\`) before updating titles for subsequently opened dialogs. A host without this capability receives no language command.
+
 ## Connection feedback and enrichment cancellation
 
 Typed Aède requests and synchronizations report transport availability against their captured opaque native session, independently for local and remote sources. A single shell notification presents unreachable-source errors in a stable slot after the catalogue header; per-view Feedback suppresses those duplicate transport messages while preserving permissions, malformed responses and unrelated provider failures. Logout/engine stop clears the corresponding state immediately; old-login replies cannot change the next account's indicator. Confirmed recovery retries opted-in failed reads once, never mutations or playback. Cancelled diagnostic reads remain cancelled. Cached catalogue navigation remains available.
@@ -35,6 +39,8 @@ External-source settings expose Stop enrichment beside Start, disabled when no e
 See Aède's bilingual server presentation documentation for exact responses and limits. Native bridge version 1 is unchanged because these commands are additive.
 
 ## Artwork lifecycle and responsive navigation
+
+Aède decides whether an album has a cover. An engine that also serves pictures from the audio files' tags sets the album `cover` flag and `cover_available` on release details; Phémios then requests the ordinary cover endpoint. It does not read tags or write image files itself. Older engines without `cover_available` keep the `cover_path` rule.
 
 Catalog and image cache paths are application-owned, never supplied by the webview. Public image keys include server authority, catalogue scan version, entity and media kind; artwork is shared across accounts of the same catalogue. Legacy owner-keyed images remain readable. Native session generations and the current supervised projection admit image reads independently of cache presence. Atomic writes and bounded reads distinguish missing data from corruption. Public cache never includes credentials or private annotations. Corrupt catalog data is preserved; explicit synchronization can replace disposable cache data.
 

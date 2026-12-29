@@ -12,6 +12,10 @@ use phemios_core::network;
 #[path = "../src/airplay_pcm.rs"]
 mod airplay_pcm;
 #[cfg(not(test))]
+#[allow(dead_code)] // Only the control word belongs to Signals. Synthesis stays upstream.
+#[path = "../src/playback/ambience.rs"]
+mod ambience;
+#[cfg(not(test))]
 #[allow(dead_code)] // Playback control is outside this timing harness.
 #[path = "../src/playback/sleep.rs"]
 mod sleep;

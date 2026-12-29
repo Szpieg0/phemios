@@ -55,7 +55,17 @@ test("local development admits owned crates but refuses changed or escaped vendo
       join(root, "Cargo.toml"),
       '[workspace.dependencies]\naede-audio = { path = "../aede/crates/aede-audio" }\naede-autoeq = { path = "../aede/crates/aede-autoeq" }\naede-devices = { path = "../aede/crates/aede-devices" }\naede-mcp = { path = "../aede/crates/aede-mcp", default-features = false }\n',
     );
-    for (const name of ["aede-devices", "aede-core", "aede-moods", "aede-accounts", "aede-mcp"]) {
+    for (const name of [
+      "aede-devices",
+      "aede-core",
+      "aede-moods",
+      "aede-accounts",
+      "aede-annotations",
+      "aede-collections",
+      "aede-history",
+      "aede-query",
+      "aede-mcp",
+    ]) {
       const directory = join(source, "crates", name);
       await mkdir(directory, { recursive: true });
       await writeFile(join(directory, "Cargo.toml"), "owned first-party source");
@@ -69,10 +79,14 @@ test("local development admits owned crates but refuses changed or escaped vendo
     }
     assert.deepEqual([...(await localDevelopmentPackages(root, metadata))].sort(), [
       "aede-accounts",
+      "aede-annotations",
+      "aede-collections",
       "aede-core",
       "aede-devices",
+      "aede-history",
       "aede-mcp",
       "aede-moods",
+      "aede-query",
       "sdk",
       "vendor",
     ]);

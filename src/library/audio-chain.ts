@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { parseDspFeedback, type DspFeedback } from "../../packages/ui/dsp-feedback";
 import { parsePlaybackEvidence, type PlaybackEvidence } from "../../packages/ui/playback-evidence";
 
@@ -26,6 +27,8 @@ export const effectNames: Record<string, string> = {
   filter_transition: "Transition des filtres",
   album_correction: "Correction propre à l’album",
   crossfade: "Fondu entre pistes",
+  vinyl: "Ambiance vinyle",
+  fm: "Ambiance radio FM",
   channel_mapping: "Adaptation des canaux",
   tone: "Graves / aigus",
   gain: "Gain source",
@@ -50,7 +53,7 @@ function format(value: unknown, source = false): ChainFormat | null {
     !(f.channels === null || (count(f.channels) && f.channels >= 1 && f.channels <= 8)) ||
     !(f.bits === null || [8, 16, 20, 24, 32, 53, 64].includes(f.bits))
   )
-    throw Error("Format audio observé invalide.");
+    throw Error(t("Format audio observé invalide."));
   return f;
 }
 /** Unknown/old native contracts stay unknown; saved preferences never complete these facts. */
@@ -74,7 +77,7 @@ export function parseAudioChain(value: unknown): AudioChain | null {
     c.effects.some((e) => !Object.hasOwn(effectNames, e)) ||
     !(c.consumedFrames === null || count(c.consumedFrames))
   )
-    throw Error("Chaîne audio observée invalide.");
+    throw Error(t("Chaîne audio observée invalide."));
   const network = c.route === "network";
   if (
     network
@@ -91,7 +94,7 @@ export function parseAudioChain(value: unknown): AudioChain | null {
           : c.policy !== "original")
       : c.destination === "network" || c.scope !== undefined
   )
-    throw Error("Parcours réseau incohérent.");
+    throw Error(t("Parcours réseau incohérent."));
   const pcm =
     ["catalogue", "cd", "media"].includes(c.route) || (network && c.scope === "prepared_pcm");
   if (
@@ -101,7 +104,7 @@ export function parseAudioChain(value: unknown): AudioChain | null {
         c.effects.length !== 0 ||
         c.policy !== (network ? "original" : c.route === "dop" ? "dop" : "bit-perfect")
   )
-    throw Error("Parcours audio incohérent.");
+    throw Error(t("Parcours audio incohérent."));
   const input = format(c.input, true),
     output = format(c.output)!,
     health = parsePlaybackEvidence({
@@ -118,7 +121,7 @@ export function parseAudioChain(value: unknown): AudioChain | null {
     (pcm && (!input || output.channels === null)) ||
     (!pcm && diagnostics !== null)
   )
-    throw Error("Parcours audio incohérent.");
+    throw Error(t("Parcours audio incohérent."));
   return { ...c, input, output, health, diagnostics };
 }
 export type AudioObservation = {
@@ -198,9 +201,11 @@ export function measurement(
   current: AudioChain,
   elapsedMs: number,
 ): ChainMeasurement {
-  if (first.id !== current.id) throw Error("Le flux audio a changé. La mesure a été arrêtée.");
+  if (first.id !== current.id) throw Error(t("Le flux audio a changé. La mesure a été arrêtée."));
   if (first.route === "network" || current.route === "network")
-    throw Error("Mesures de préparation du flux transmis ; traitements du récepteur non mesurés.");
+    throw Error(
+      t("Mesures de préparation du flux transmis ; traitements du récepteur non mesurés."),
+    );
   const h = current.health,
     d = current.diagnostics;
   const queued = h ? (h.queued_frames * 1000) / h.sample_rate : null;
@@ -216,7 +221,7 @@ export function measurement(
     first.health &&
     (h.underrun_frames < first.health.underrun_frames || h.driver_xruns < first.health.driver_xruns)
   )
-    throw Error("Les compteurs audio ont été réinitialisés. Relancez la mesure.");
+    throw Error(t("Les compteurs audio ont été réinitialisés. Relancez la mesure."));
   return {
     chainId: current.id,
     samples: (previous?.samples ?? 0) + 1,
@@ -347,6 +352,6 @@ export function parseChainBenchmark(raw: unknown, expected?: string): ChainBench
         ![s.blocks, s.inputFrames, s.outputFrames, s.inputBufferBytes].every(count),
     )
   )
-    throw Error("Résultat du banc DSP invalide.");
+    throw Error(t("Résultat du banc DSP invalide."));
   return b;
 }
