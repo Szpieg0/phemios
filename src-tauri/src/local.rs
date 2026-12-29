@@ -368,3 +368,7 @@ pub(crate) async fn local_discogs(
 #[cfg(test)]
 #[path = "local_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "local_burst_tests.rs"]
+mod burst_tests;
