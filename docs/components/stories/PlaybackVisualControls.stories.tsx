@@ -80,10 +80,14 @@ export const DefaultFloating: Story = {
   args: { scene: defaultPlaybackPresentation },
   play: ({ canvasElement }) => {
     const c = within(canvasElement);
-    expect(c.getByRole("button", { name: t("Paroles flottantes") })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    const floating = c.getByRole("button", { name: t("Paroles flottantes") });
+    expect(floating).toHaveAttribute("aria-pressed", "true");
+    expect(floating.querySelector("svg.lucide-captions")).toBeVisible();
+    expect(
+      c
+        .getByRole("button", { name: t("Afficher ou masquer les paroles") })
+        .querySelector("svg.lucide-captions"),
+    ).toBeNull();
     expect(canvasElement.querySelector(".floating-lyrics")).toHaveTextContent(
       "Le souffle de la nuit",
     );

@@ -10,10 +10,7 @@ fn app_keys_apply_to_each_job_without_copying_the_local_principal_or_other_secre
             &json!({"capabilities":["fetch_service_keys"]}),
         )
         .unwrap();
-        assert_eq!(
-            body["service_keys"],
-            json!({"fanarttv":"fictional-key","acoustid":"another-key"})
-        );
+        assert_eq!(body["service_keys"], json!({"fanarttv":"fictional-key"}));
         assert_eq!(body["targets"], json!(["Signal"]));
         assert!(!body.to_string().contains("never-send"));
     }
@@ -85,18 +82,34 @@ fn discogs_credentials_are_attached_only_to_supported_explicit_label_images() {
 }
 
 #[test]
-fn the_personal_acoustid_key_reaches_only_an_engine_that_knows_it() {
-    let keys = json!({"acoustid":"application","acoustid_user":"person"});
-    let mut old = json!({});
-    attach_service_keys(
-        &mut old,
-        &keys,
-        &json!({"capabilities":["fetch_service_keys"]}),
-    )
-    .unwrap();
-    assert_eq!(old["service_keys"], json!({"acoustid":"application"}));
-    let mut new = json!({});
+fn the_acoustid_user_key_only_reaches_a_lookup_on_a_compatible_engine() {
+    let keys = json!({"acoustid":"fictional-app-key","acoustid_user":"fictional-user-key"});
+    let legacy = json!({"capabilities":["fetch_service_keys"]});
+    let current = json!({"capabilities":["fetch_service_keys","acoustid_user_key_v1"]});
+
+    for lookup in [json!({"identify":true}), json!({"operation":"analyze"})] {
+        let mut body = lookup.clone();
+        assert!(attach_service_keys(&mut body, &keys, &legacy).is_err());
+        assert_eq!(body, lookup);
+        attach_service_keys(&mut body, &keys, &current).unwrap();
+        assert!(body["service_keys"].get("acoustid").is_none());
+        assert_eq!(body["service_keys"]["acoustid_user"], "fictional-user-key");
+    }
+    for mut unrelated in [
+        json!({"covers":true}),
+        json!({"operation":"editions"}),
+        json!({"preview":true,"reference":"artist:example"}),
+    ] {
+        attach_service_keys(&mut unrelated, &keys, &legacy).unwrap();
+        assert!(unrelated.get("service_keys").is_none());
+    }
+}
+
+#[test]
+fn a_contribution_carries_the_acoustid_user_key() {
+    let keys = json!({"acoustid_user":"fictional-user-key"});
     let status = json!({"capabilities":["fetch_service_keys","acoustid_user_key_v1"]});
-    attach_service_keys(&mut new, &keys, &status).unwrap();
-    assert_eq!(new["service_keys"], keys);
+    let mut body = json!({"references":["track:example"]});
+    attach_service_keys(&mut body, &keys, &status).unwrap();
+    assert_eq!(body["service_keys"], keys);
 }

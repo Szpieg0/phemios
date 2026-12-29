@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { createEffect, createMemo, createSignal, onCleanup } from "solid-js";
 import { calendarSources, calendarFeed, getRuntimeInfo, isNative } from "../platform/desktop";
 import type { AccountSession } from "../library/server";
@@ -25,7 +26,7 @@ function sources(raw: unknown): CalendarSource[] {
     ) ||
     new Set(raw.map((r) => r.id)).size !== raw.length
   )
-    throw Error("Abonnements ICS invalides.");
+    throw Error(t("Abonnements ICS invalides."));
   return raw;
 }
 /** Private feeds follow the exact selected login and are read only while this widget is visible. */

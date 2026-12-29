@@ -8,6 +8,16 @@ Les crédits décrivent les rôles effectivement présents dans le catalogue. Un
 
 Une discographie vide peut refléter l’absence de crédits, de métadonnées externes ou d’albums disponibles. Enrichir ne remplace jamais les informations locales de vos fichiers.
 
+## Artistes liés et artistes similaires
+
+Après la discographie et les participations, cliquez sur le nom pour ouvrir la fiche de l’artiste ou sur la pochette pour ouvrir l’album. Comme dans la discographie, le bouton de lecture tient compte de votre édition préférée si elle est disponible. Chaque carte indique ce qui rapproche les deux artistes et le nombre d’éditions disponibles.
+
+**Artistes liés** réunit les autres projets d’un musicien, les collaborations et les crédits communs. Un musicien peut avoir joué dans les deux formations à des époques différentes. Ce lien ne garantit pas sa présence sur l’album proposé. Les crédits de la fiche album permettent de la vérifier.
+
+**Artistes similaires** propose d’autres artistes selon les genres et les instruments, avec l’aide des années de sortie, du pays, des labels et des mesures de tempo et de timbre déjà disponibles. Un artiste lié apparaît uniquement dans la première liste.
+
+Aède sélectionne jusqu’à huit artistes par rubrique dans la bibliothèque de la source active. Les rubriques vides et celles que le serveur ne prend pas en charge restent masquées. Ouvrir la fiche ne lance aucune analyse ni recherche en ligne.
+
 ## Lire une biographie
 
 Lire plus ouvre le texte long disponible, avec un sommaire pour les articles à plusieurs sections. La flèche en bas permet de remonter. L’icône de téléchargement près du titre exporte le texte conservé avec sa source, sa révision et sa licence.

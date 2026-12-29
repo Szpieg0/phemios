@@ -316,40 +316,33 @@ pub(crate) async fn local_root_action(
     })
     .await
 }
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct AcoustidUserKeyEdit {
+    value: String,
+    remove: bool,
+}
+
 #[tauri::command]
 pub(crate) async fn local_keys(
     version: u32,
     fanart: String,
-    acoustid: String,
     remove_fanart: bool,
-    remove_acoustid: bool,
+    acoustid_user: Option<AcoustidUserKeyEdit>,
     state: State<'_, Aede>,
 ) -> Result<Value, String> {
     bridge(version)?;
     let engine = state.engine.clone();
     blocking(move || {
         let mut engine = engine.lock().map_err(|_| "Moteur local occupé.")?;
-        engine.keys(&fanart, &acoustid, remove_fanart, remove_acoustid)?;
+        engine.keys(
+            &fanart,
+            remove_fanart,
+            acoustid_user
+                .as_ref()
+                .map(|edit| (edit.value.as_str(), edit.remove)),
+        )?;
         Ok(json!({"restartRequired":true}))
-    })
-    .await
-}
-
-/// Retain the personal AcoustID key; it is never returned to the interface.
-#[tauri::command]
-pub(crate) async fn local_acoustid_user(
-    version: u32,
-    key: String,
-    remove: bool,
-    state: State<'_, Aede>,
-) -> Result<(), String> {
-    bridge(version)?;
-    let engine = state.engine.clone();
-    blocking(move || {
-        engine
-            .lock()
-            .map_err(|_| "Moteur local occupé.")?
-            .set_acoustid_user(&key, remove)
     })
     .await
 }

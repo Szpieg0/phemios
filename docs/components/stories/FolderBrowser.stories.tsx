@@ -1,6 +1,7 @@
 import "../../../src/views/FoldersPage.css";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { createSignal } from "solid-js";
+import { changeLanguage, locale } from "../../../src/i18n";
 import { expect, userEvent, within, waitFor } from "storybook/test";
 import { Button } from "../../../packages/ui/Button";
 import { FolderBrowser } from "../../../src/components/FolderBrowser";
@@ -79,6 +80,27 @@ export const Library: Story = {
       expect(bounds.height).toBeGreaterThan(0);
     }
     canvasElement.dataset.uiChecked = "passed";
+  },
+};
+export const Language: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const previous = locale();
+    try {
+      await canvas.findByRole("option", { name: /Aurora/ });
+      changeLanguage("en");
+      expect(await canvas.findByRole("navigation", { name: "Library roots" })).toBeVisible();
+      expect(canvas.getByLabelText("Selection preview")).toBeVisible();
+      expect(canvas.getByRole("option", { name: /Aurora/ })).toBeVisible();
+      changeLanguage("fr");
+      expect(
+        await canvas.findByRole("navigation", { name: "Racines de la bibliothèque" }),
+      ).toBeVisible();
+      expect(canvas.getByLabelText("Aperçu de la sélection")).toBeVisible();
+      canvasElement.dataset.languageChecked = "passed";
+    } finally {
+      changeLanguage(previous);
+    }
   },
 };
 export const NavigationAndSelection: Story = {

@@ -2,12 +2,14 @@ use super::*;
 
 #[test]
 fn system_texts_follow_the_language_and_an_unknown_one_is_refused() {
-    assert_eq!(text("Ouvrir", "Open"), "Open");
-    FRENCH.store(is_french("fr").unwrap(), Ordering::Relaxed);
-    assert_eq!(text("Ouvrir", "Open"), "Ouvrir");
+    let dialogs = DialogLanguage(AtomicBool::new(false));
+    assert_eq!(dialogs.text("Ouvrir", "Open"), "Open");
+    dialogs.set("fr").unwrap();
+    assert_eq!(dialogs.text("Ouvrir", "Open"), "Ouvrir");
     for language in ["", "FR", "de", "en-GB"] {
-        assert!(is_french(language).is_err(), "{language}");
+        assert!(dialogs.set(language).is_err(), "{language}");
+        assert_eq!(dialogs.text("Ouvrir", "Open"), "Ouvrir");
     }
-    FRENCH.store(is_french("en").unwrap(), Ordering::Relaxed);
-    assert_eq!(text("Ouvrir", "Open"), "Open");
+    dialogs.set("en").unwrap();
+    assert_eq!(dialogs.text("Ouvrir", "Open"), "Open");
 }

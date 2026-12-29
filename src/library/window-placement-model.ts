@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 export const windowPlacementKey = "phemios.window.v1";
 /** Positions are physical desktop pixels; content dimensions are logical pixels. */
 export interface WindowPlacement {
@@ -24,6 +25,6 @@ export function parseWindowPlacement(raw: unknown): WindowPlacement {
     p.height > 16384 ||
     typeof p.maximized !== "boolean"
   )
-    throw Error("Position de fenêtre invalide.");
+    throw Error(t("Position de fenêtre invalide."));
   return p;
 }

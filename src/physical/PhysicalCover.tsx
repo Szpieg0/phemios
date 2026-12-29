@@ -89,7 +89,7 @@ export function encodePhoto(bytes: Uint8Array) {
 }
 export function decodePhoto(hex: string) {
   if (hex.length > 12 * 1024 * 1024 || hex.length % 2 || !/^[0-9a-f]*$/.test(hex))
-    throw Error("Photo physique invalide.");
+    throw Error(t("Photo physique invalide."));
   const bytes = new Uint8Array(hex.length / 2);
   for (let i = 0; i < bytes.length; i++)
     bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
@@ -127,7 +127,7 @@ export function PhysicalImage(props: {
         if (current !== ticket) return;
         const data = raw as { hex: string; extension: string };
         if (!["jpg", "png"].includes(data.extension) || typeof data.hex !== "string")
-          throw Error("Photo physique invalide.");
+          throw Error(t("Photo physique invalide."));
         url = URL.createObjectURL(
           new Blob([decodePhoto(data.hex)], {
             type: data.extension === "jpg" ? "image/jpeg" : "image/png",

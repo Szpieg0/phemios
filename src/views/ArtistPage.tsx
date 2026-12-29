@@ -1,3 +1,4 @@
+import { ArtistDiscovery } from "../components/ArtistDiscovery";
 import { catalogAlbumEditions } from "../library/group-album-editions";
 import { Pagination } from "../components/Pagination";
 import { CATALOGUE_PAGE_SIZE, createDemandCatalogue } from "../library/demand-catalogue";
@@ -580,6 +581,7 @@ export function ArtistPage(
                   onOffset={discography.setContributionOffset}
                 />
               </Show>
+              <ArtistDiscovery reference={props.artist.reference} />
               <Show when={relations.current()?.portrait}>
                 {(portrait) => (
                   <ContributorPortrait

@@ -14,16 +14,18 @@ export function FolderPreview(props: {
 }) {
   const entry = () => (props.entries.length === 1 ? props.entries[0] : undefined);
   return (
-    <aside class="folder-browser-preview" aria-label="Aperçu de la sélection">
+    <aside class="folder-browser-preview" aria-label={t("Aperçu de la sélection")}>
       <Show
         when={entry()}
         fallback={
           <>
             <Icon name="folder" />
             <h3>
-              {props.entries.length ? `${props.entries.length} éléments sélectionnés` : "Aperçu"}
+              {props.entries.length
+                ? t("{0} éléments sélectionnés", props.entries.length)
+                : t("Aperçu")}
             </h3>
-            <p>Sélectionnez un fichier ou un dossier pour afficher ses informations.</p>
+            <p>{t("Sélectionnez un fichier ou un dossier pour afficher ses informations.")}</p>
           </>
         }
       >
@@ -43,18 +45,18 @@ export function FolderPreview(props: {
               </Show>
             </div>
             <dl>
-              <dt>Type</dt>
+              <dt>{t("Type")}</dt>
               <dd>{entryKindLabel(value().kind)}</dd>
-              <dt>Taille</dt>
-              <dd>{value().kind === "directory" ? "Non calculée" : sizeLabel(value().size)}</dd>
-              <dt>Accès</dt>
+              <dt>{t("Taille")}</dt>
+              <dd>{value().kind === "directory" ? t("Non calculée") : sizeLabel(value().size)}</dd>
+              <dt>{t("Accès")}</dt>
               <dd>
                 {value().readable === false
-                  ? "Refusé"
+                  ? t("Refusé")
                   : value().kind === "link"
-                    ? "Lien non parcouru"
+                    ? t("Lien non parcouru")
                     : value().readable === true
-                      ? "Lecture"
+                      ? t("Lecture")
                       : t("Non vérifié")}
               </dd>
               <For each={Object.entries(value().details ?? {})}>

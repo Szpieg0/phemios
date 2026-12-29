@@ -67,7 +67,7 @@ export function AnalysisImportView(
           if (file)
             void load(async () => {
               if (file.size > ANALYSIS_IMPORT_BYTES)
-                throw new Error("Le rapport dépasse la limite de 16 Mio.");
+                throw new Error(t("Le rapport dépasse la limite de 16 Mio."));
               return file.text();
             });
         }}

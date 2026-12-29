@@ -6,6 +6,8 @@ The gear opens Settings. Language selects French or English. Appearance adjusts 
 
 In **Shortcuts**, **Search** focuses the main search field with **⌘ + F** on Mac or **Ctrl + F** on Windows and Linux. You can customize the binding. With Command or Control it also works from another input field outside a dialog. Settings are retained immediately or through the displayed Save action. A save error remains visible; it is not confirmation.
 
+To stop seeing confirmations such as “Saved in your Aède account”, open **Messages** (the bell at the top right) and clear **Show confirmations on screen**. They remain in the history; errors still appear. This choice applies to every account on this device.
+
 In Playback, Keep the screen active during playback makes a temporary system request. Pause and stop release it. Operating-system capabilities and policies can limit the behaviour; permanent lock settings are not changed.
 
 In **Settings → Libraries**, **Featured albums in Artists** selects the covers shown in artist cards and lists. You can prioritize newer or older releases, recently added albums, ratings or favourites. In the editorial row, **Latest releases** puts the newest album on the right. **Random** picks a new selection when you open the view. **Least played recently** counts track plays in the latest 200 history entries from each library. Albums with unavailable history are ordered by release date.
@@ -26,11 +28,15 @@ To remove a suggestion, select its row and choose **Remove the selected tag from
 
 In **Preferences → External services**, select the libraries and choose **Compute Chromaprint fingerprints** with an Aède administrator account. Progress shows processed files and failures for each library. Aède keeps existing fingerprints and requires `fpcalc` or FFmpeg with Chromaprint support on its host machine. The calculation sends no data to AcoustID.
 
-## AcoustID keys and contributions
+## AcoustID identification
 
-AcoustID recognizes a recording from its fingerprint. It uses two free keys: an application key and your own user key, which you get at [acoustid.org/api-key](https://acoustid.org/api-key). From 1 January 2027, looking up a recording needs both. Enter them in **Preferences → External services**. The public service is free for non-commercial use.
+In **Settings → External sources**, save your **AcoustID user key**. Find your existing personal key in your [AcoustID account](https://acoustid.org/api-key). AcoustID requires it for lookups from January 1, 2027. Phémios stores it in its private local configuration and the bundled Aède engine supplies the application key. For a remote library, configure both keys on its Aède server.
 
-You can also give fingerprints to the public AcoustID database, which helps others identify rare editions. This is off by default. After an administrator turns on **Suggest tracks to send to AcoustID**, Phémios lists the tracks that have a current fingerprint and a confirmed MusicBrainz recording. Nothing is sent until you review the list, leave out what you want and confirm. A contribution contains the fingerprint, the duration and the MusicBrainz identifier; it becomes public and is linked to your AcoustID account. File names, tags, notes and listening history are never sent. A library on a remote server uses the keys of that server.
+When you request an identification, AcoustID receives the two keys, the fingerprint and the duration. The audio file stays on your machine.
+
+## AcoustID contributions
+
+You can give fingerprints to the public AcoustID database, which helps others identify rare editions. This is off by default. After an administrator turns on **Suggest tracks to send to AcoustID**, Phémios lists the tracks that have a current fingerprint and a confirmed MusicBrainz recording. Nothing is sent until you review the list, leave out what you want and confirm. A contribution contains the fingerprint, the duration and the MusicBrainz identifier; it becomes public and is linked to your AcoustID account. File names, tags, notes and listening history are never sent. A library on a remote server uses the keys of that server. The public service is free for non-commercial use.
 
 ## Tracks excluded from albums
 

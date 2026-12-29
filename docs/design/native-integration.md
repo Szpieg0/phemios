@@ -14,6 +14,10 @@ The optional native [ListenBrainz service](listenbrainz.md) owns per-account cre
 
 Frontend reloads read the process-owned public identity through the optional `native_session_read` bridge capability. This restores the exact local/server login ticket without persisting a password/bearer or silently choosing another account. Explicit actions and provider disposal retire pending restoration replies. Older native hosts keep the manual Disconnect recovery action when their still-active session refuses a login. New native commands require the next native build; frontend recovery controls remain compatible with already running hosts.
 
+## Native dialog titles
+
+The client only publishes the current interface language to a host advertising \`interface_language_v1\`. The synchronous \`interface_language\` command validates the bridge version and the value (\`fr\` or \`en\`) before updating titles for subsequently opened dialogs. A host without this capability receives no language command.
+
 ## Connection feedback and enrichment cancellation
 
 Typed Aède requests and synchronizations report transport availability against their captured opaque native session, independently for local and remote sources. A single shell notification presents unreachable-source errors in a stable slot after the catalogue header; per-view Feedback suppresses those duplicate transport messages while preserving permissions, malformed responses and unrelated provider failures. Logout/engine stop clears the corresponding state immediately; old-login replies cannot change the next account's indicator. Confirmed recovery retries opted-in failed reads once, never mutations or playback. Cancelled diagnostic reads remain cancelled. Cached catalogue navigation remains available.
@@ -569,6 +573,6 @@ The WebAssembly adapter uses a fixed float64 interleaved buffer and the same flo
 
 See [output profiles](output-profiles.md) for machine/account associations using the shared Aède preset library, explicit endpoint volume control and the WAV/FLAC convolution picker. These optional native capabilities require a matching host; they do not change ordinary source PCM, DoP framing or the software listening slider.
 
-## Language of system menus and dialogs
+## Native macOS menu bar
 
-`interface_language` sends the selected language to the native host as soon as the interface has restored its preferences and again on every change, without a restart. File and folder pickers opened by Phémios use it for their titles. On macOS it also replaces the menu bar with English or French texts. The “Phémios” title is never translated. Undo, Copy, Minimize, Quit and the other standard actions remain macOS predefined items, so their behavior and shortcuts do not depend on the language. Any other language is refused. A host that does not advertise `interface_language_v1` is never called.
+`interface_language` also replaces the macOS menu bar with English or French texts, without a restart. The “Phémios” title is never translated. Undo, Copy, Minimize, Quit and the other standard actions remain macOS predefined items, so their behavior and shortcuts do not depend on the language.

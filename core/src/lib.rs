@@ -1,5 +1,6 @@
 //! Framework-independent Phémios client policies.
 #![warn(missing_docs)]
+pub mod assistant;
 pub mod cache;
 pub mod diagnostics;
 pub mod download;

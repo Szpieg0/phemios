@@ -6,6 +6,8 @@ La roue crantée ouvre les paramètres. Langue sélectionne français ou anglais
 
 Dans **Raccourcis**, **Recherche** place le curseur dans le champ principal avec **⌘ + F** sur Mac ou **Ctrl + F** sur Windows et Linux. Ce raccourci est personnalisable. Avec Command ou Control, il fonctionne aussi depuis un autre champ de saisie, hors des dialogues. Les réglages sont conservés soit dès l’action, soit avec le bouton d’enregistrement proposé. Une erreur de sauvegarde reste visible : elle n’est pas une confirmation.
 
+Pour ne plus voir les confirmations comme « Enregistré dans votre compte Aède », ouvrez **Messages** (la cloche en haut à droite) et décochez **Afficher les confirmations à l’écran**. Elles restent dans l’historique ; les erreurs continuent de s’afficher. Ce choix s’applique à tous les comptes de cet appareil.
+
 Dans Lecture, Garder l’écran actif pendant la lecture demande temporairement au système de maintenir l’écran. La pause et l’arrêt libèrent la demande. Les politiques et capacités du système peuvent limiter ce comportement ; aucun réglage permanent de verrouillage n’est modifié.
 
 Dans **Préférences → Bibliothèques**, **Albums mis en avant chez les artistes** choisit les pochettes à montrer dans les cartes et les listes d’artistes. Vous pouvez privilégier les parutions récentes ou anciennes, les derniers ajouts, les étoiles ou les favoris. Dans la ligne éditoriale, **Dernières parutions** place l’album le plus récent à droite. **Au hasard** renouvelle la sélection à l’ouverture de la vue. **Moins écoutés récemment** compte les lectures des pistes dans les 200 dernières entrées de l’historique de chaque bibliothèque. Quand cet historique est indisponible, les albums concernés sont classés par date de parution.
@@ -26,11 +28,15 @@ Pour retirer une suggestion, sélectionnez sa ligne puis **Supprimer l’étique
 
 Dans **Préférences → Sources externes**, sélectionnez les bibliothèques et cliquez sur **Calculer les empreintes Chromaprint** avec un compte administrateur Aède. La barre de progression indique les fichiers traités et les échecs par bibliothèque. Le calcul conserve les empreintes existantes et requiert `fpcalc` ou FFmpeg avec le support Chromaprint sur la machine qui héberge Aède. Il n’envoie aucune donnée à AcoustID.
 
-## Clés et contributions AcoustID
+## Identification AcoustID
 
-AcoustID reconnaît un enregistrement à partir de son empreinte. Il utilise deux clés gratuites : une clé d’application et votre clé utilisateur, à demander sur [acoustid.org/api-key](https://acoustid.org/api-key). À partir du 1er janvier 2027, la recherche d’un enregistrement demande les deux. Saisissez-les dans **Préférences → Sources externes**. Le service public est gratuit pour un usage non commercial.
+Dans **Paramètres → Sources externes**, enregistrez votre **Clé utilisateur AcoustID**. Votre clé personnelle existante est disponible sur [votre compte AcoustID](https://acoustid.org/api-key). AcoustID l’exige pour les recherches à partir du 1er janvier 2027. Phémios la conserve dans sa configuration locale privée et le moteur Aède embarqué fournit la clé d’application. Pour une bibliothèque distante, configurez les deux clés sur son serveur Aède.
 
-Vous pouvez aussi donner des empreintes à la base publique AcoustID, pour aider d’autres personnes à identifier des éditions rares. Cette option est désactivée par défaut. Après l’activation de **Me proposer des pistes à envoyer à AcoustID** par un administrateur, Phémios liste les pistes qui ont une empreinte à jour et un enregistrement MusicBrainz confirmé. Rien n’est envoyé avant que vous ayez relu la liste, écarté ce que vous voulez et confirmé. Une contribution contient l’empreinte, la durée et l’identifiant MusicBrainz ; elle devient publique et est rattachée à votre compte AcoustID. Les noms de fichiers, les tags, les notes et l’historique d’écoute ne sont jamais envoyés. Une bibliothèque sur un serveur distant utilise les clés de ce serveur.
+Quand vous demandez une identification, AcoustID reçoit les deux clés, l’empreinte et la durée. Le fichier audio reste sur votre machine.
+
+## Contributions AcoustID
+
+Vous pouvez donner des empreintes à la base publique AcoustID, pour aider d’autres personnes à identifier des éditions rares. Cette option est désactivée par défaut. Après l’activation de **Me proposer des pistes à envoyer à AcoustID** par un administrateur, Phémios liste les pistes qui ont une empreinte à jour et un enregistrement MusicBrainz confirmé. Rien n’est envoyé avant que vous ayez relu la liste, écarté ce que vous voulez et confirmé. Une contribution contient l’empreinte, la durée et l’identifiant MusicBrainz ; elle devient publique et est rattachée à votre compte AcoustID. Les noms de fichiers, les tags, les notes et l’historique d’écoute ne sont jamais envoyés. Une bibliothèque sur un serveur distant utilise les clés de ce serveur. Le service public est gratuit pour un usage non commercial.
 
 ## Pistes exclues des albums
 

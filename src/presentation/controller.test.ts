@@ -1,5 +1,6 @@
 import { createRoot, createSignal } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
+import { changeLanguage, locale } from "../i18n";
 import { createPresentation, type PresentationApi } from "./controller";
 const tv = { name: "Salon", endpoint: "192.168.1.20:8009" };
 function fixture() {
@@ -657,6 +658,40 @@ it("retires an in-flight PIN result after an account change", async () => {
     expect(api.airplay!.cancel).toHaveBeenCalledWith("a".repeat(32));
     dispose();
   });
+});
+
+it("translates native capture replies and asynchronous receiver failures in English", async () => {
+  vi.useFakeTimers();
+  const previous = locale();
+  changeLanguage("en");
+  try {
+    await createRoot(async (dispose) => {
+      try {
+        const api = fixture();
+        const share = createPresentation(api, () => "owner");
+        vi.mocked(api.start).mockImplementationOnce(async (_a, _d, reply) => {
+          reply({ error: "Le partage de la fenêtre a échoué." });
+          return 5;
+        });
+        await share.begin("airplay", () => {});
+        expect.soft(share.error()).toBe("Window sharing failed.");
+        vi.mocked(api.status).mockResolvedValueOnce({
+          status: "error",
+          error:
+            "LOAD_FAILED · Phémios a envoyé des fragments vidéo. La TV n’a pas confirmé leur lecture.\nFormat préparé : AAC-LC, 48000 Hz, 2 canaux.",
+        });
+        await share.begin("airplay", () => {});
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(share.error()).toBe(
+          "LOAD_FAILED · Phémios sent video segments. The TV did not confirm playback.\nPrepared format: AAC-LC, 48000 Hz, 2 channels.",
+        );
+      } finally {
+        dispose();
+      }
+    });
+  } finally {
+    changeLanguage(previous);
+  }
 });
 
 it("does not repeat a shorter native cause already included before the prepared format", async () => {

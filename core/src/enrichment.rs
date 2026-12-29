@@ -8,19 +8,13 @@ pub fn attach_service_keys(body: &mut Value, keys: &Value, status: &Value) -> Re
     if request.contains_key("service_keys") || request.contains_key("discogs_token") {
         return Err("Les clés des sources externes restent dans la configuration native.".into());
     }
+    let acoustid = request.get("identify") == Some(&Value::Bool(true))
+        || request.get("operation").and_then(Value::as_str) == Some("analyze")
+        // Only a contribution names its tracks by reference.
+        || request.contains_key("references");
     let mut shared = json!({});
-    let supports = |capability: &str| {
-        status["capabilities"]
-            .as_array()
-            .is_some_and(|rows| rows.iter().any(|row| row == capability))
-    };
-    for (stored, wire) in [
-        ("fanart", "fanarttv"),
-        ("acoustid", "acoustid"),
-        ("acoustid_user", "acoustid_user"),
-    ] {
-        // An older engine refuses a request naming a key it does not know.
-        if wire == "acoustid_user" && !supports("acoustid_user_key_v1") {
+    for (stored, wire) in [("fanart", "fanarttv"), ("acoustid_user", "acoustid_user")] {
+        if stored == "acoustid_user" && !acoustid {
             continue;
         }
         if let Some(value) = keys.get(stored) {
@@ -31,8 +25,20 @@ pub fn attach_service_keys(body: &mut Value, keys: &Value, status: &Value) -> Re
             shared[wire] = key.into();
         }
     }
+    if shared.get("acoustid_user").is_some()
+        && !status["capabilities"]
+            .as_array()
+            .is_some_and(|rows| rows.iter().any(|row| row == "acoustid_user_key_v1"))
+    {
+        return Err(
+            "Mettez à jour puis redémarrez Aède pour utiliser la clé utilisateur AcoustID.".into(),
+        );
+    }
     if shared.as_object().is_some_and(|object| !object.is_empty()) {
-        if !supports("fetch_service_keys") {
+        if !status["capabilities"]
+            .as_array()
+            .is_some_and(|rows| rows.iter().any(|row| row == "fetch_service_keys"))
+        {
             return Err(
                 "Mettez à jour puis redémarrez Aède pour utiliser les clés communes.".into(),
             );
