@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { SearchInput } from "../SearchField";
 import { Button } from "../../../packages/ui/Button";
 import { IconButton } from "../../../packages/ui/IconButton";
@@ -20,13 +21,13 @@ export function FolderToolbar(props: {
     <header class="folder-browser-toolbar">
       <div class="folder-browser-navigation">
         <IconButton
-          label="Précédent"
+          label={t("Précédent")}
           disabled={!props.state.canBack()}
           onClick={props.state.back}
           icon={<Icon name="back" />}
         />
         <IconButton
-          label="Suivant"
+          label={t("Suivant")}
           disabled={!props.state.canForward()}
           onClick={props.state.forward}
           icon={
@@ -36,13 +37,13 @@ export function FolderToolbar(props: {
           }
         />
         <IconButton
-          label="Dossier parent"
+          label={t("Dossier parent")}
           disabled={(props.state.page()?.location.trail.length ?? 0) < 2}
           onClick={props.state.up}
           icon={<Icon name="up" />}
         />
         <IconButton
-          label="Actualiser"
+          label={t("Actualiser")}
           disabled={!props.state.page() || props.state.busy() || refresh.active()}
           aria-busy={refresh.active()}
           onClick={refresh.run}
@@ -56,20 +57,20 @@ export function FolderToolbar(props: {
       <label class="folder-browser-search">
         <Icon name="search" />
         <SearchInput
-          placeholder="Filtrer les éléments chargés"
-          aria-label="Filtrer les éléments chargés"
+          placeholder={t("Filtrer les éléments chargés")}
+          aria-label={t("Filtrer les éléments chargés")}
           value={props.query}
           onInput={(e) => props.setQuery(e.currentTarget.value)}
         />
       </label>
       <IconButton
-        label="Vue liste"
+        label={t("Vue liste")}
         aria-pressed={!props.grid}
         onClick={() => props.setGrid(false)}
         icon={<Icon name="list" />}
       />
       <IconButton
-        label="Vue grille"
+        label={t("Vue grille")}
         aria-pressed={props.grid}
         onClick={() => props.setGrid(true)}
         icon={<Icon name="grid" />}
@@ -78,19 +79,19 @@ export function FolderToolbar(props: {
         icon={<Icon name="check" />}
         tone={props.multiple ? "primary" : "secondary"}
         aria-pressed={props.multiple}
-        title="Sélectionner plusieurs éléments sans entrer dans les dossiers"
+        title={t("Sélectionner plusieurs éléments sans entrer dans les dossiers")}
         onClick={() => props.setMultiple(!props.multiple)}
       >
-        Sélection multiple
+        {t("Sélection multiple")}
       </Button>
       <Button
         icon={<Icon name="eye" />}
-        title="Aperçu"
+        title={t("Aperçu")}
         tone={props.preview ? "primary" : "secondary"}
         aria-pressed={props.preview}
         onClick={() => props.setPreview(!props.preview)}
       >
-        Aperçu
+        {t("Aperçu")}
       </Button>
     </header>
   );

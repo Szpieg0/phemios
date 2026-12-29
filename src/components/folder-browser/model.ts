@@ -1,3 +1,4 @@
+import { locale, t } from "../../i18n";
 import type { ImageFacts } from "../../library/detail-format";
 
 export type EntryKind = "directory" | "audio" | "pdf" | "image" | "file" | "link";
@@ -134,7 +135,7 @@ export function admitPage(
     (page.nextCursor !== null &&
       (typeof page.nextCursor !== "string" || !page.nextCursor || page.nextCursor.length > 1024))
   )
-    throw Error("Réponse de dossier incohérente.");
+    throw Error(t("Réponse de dossier incohérente."));
   const seen = new Set(previous?.entries.map((e) => e.id));
   for (const entry of page.entries) {
     if (
@@ -149,7 +150,7 @@ export function admitPage(
       (entry.size !== undefined && (!Number.isSafeInteger(entry.size) || entry.size < 0)) ||
       (entry.modified !== undefined && !Number.isFinite(new Date(entry.modified).getTime()))
     )
-      throw Error("Entrée de dossier incohérente.");
+      throw Error(t("Entrée de dossier incohérente."));
     seen.add(entry.id);
   }
   if (
@@ -162,9 +163,9 @@ export function admitPage(
           v.id !== trail[i]?.id || v.rootId !== trail[i]?.rootId || v.name !== trail[i]?.name,
       ))
   )
-    throw Error("Le dossier a changé. Actualisez avant de continuer.");
+    throw Error(t("Le dossier a changé. Actualisez avant de continuer."));
   if ((previous?.entries.length ?? 0) + page.entries.length > 20000)
-    throw Error("Limite de 20 000 éléments chargés atteinte.");
+    throw Error(t("Limite de 20 000 éléments chargés atteinte."));
 }
 export const entryIcon = (kind: EntryKind) =>
   ({
@@ -177,23 +178,26 @@ export const entryIcon = (kind: EntryKind) =>
   })[kind];
 export function sizeLabel(bytes: number | undefined): string {
   if (bytes === undefined) return "—";
-  const units = ["o", "Kio", "Mio", "Gio", "Tio"];
+  const units =
+    locale() === "fr" ? ["o", "Kio", "Mio", "Gio", "Tio"] : ["B", "KiB", "MiB", "GiB", "TiB"];
   let n = bytes,
     i = 0;
   while (n >= 1024 && i < units.length - 1) {
     n /= 1024;
     i++;
   }
-  return `${new Intl.NumberFormat("fr", { maximumFractionDigits: i ? 1 : 0 }).format(n)} ${units[i]}`;
+  return `${new Intl.NumberFormat(locale(), { maximumFractionDigits: i ? 1 : 0 }).format(n)} ${units[i]}`;
 }
 
 /** Human-readable kinds shared by rows and inspector; unknown metadata is never inferred. */
 export const entryKindLabel = (kind: EntryKind): string =>
-  ({
-    directory: "Dossier",
-    audio: "Audio",
-    pdf: "PDF",
-    image: "Image",
-    file: "Fichier",
-    link: "Lien",
-  })[kind];
+  t(
+    {
+      directory: "Dossier",
+      audio: "Audio",
+      pdf: "PDF",
+      image: "Image",
+      file: "Fichier",
+      link: "Lien",
+    }[kind],
+  );

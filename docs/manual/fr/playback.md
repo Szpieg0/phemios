@@ -42,7 +42,7 @@ Dans la vue **Lecture** de l’application de bureau, cliquez sur le casque en h
 
 Réglez **Intensité** pendant l’écoute. À 0 %, l’effet devient silencieux. Choisissez **Aucune** pour le désactiver en conservant votre niveau. Phémios mémorise ces deux réglages sur cet appareil. L’ambiance suit le volume et les pauses.
 
-Phémios renforce l’ambiance dans les passages denses et la rend plus discrète quand la musique se calme. Les craquements du vinyle se regroupent par moments, comme sur une zone plus usée du disque. En FM, le souffle, les parasites et les sifflements varient avec la réception simulée. L’ambiance continue d’évoluer d’une piste à l’autre.
+Phémios renforce l’ambiance dans les passages denses et la rend plus discrète quand la musique se calme. Les craquements du vinyle se regroupent par moments, comme sur une zone plus usée du disque. En FM, les périodes de réception claire alternent avec des salves de parasites dont la durée et le volume varient. Certaines s’accompagnent d’un sifflement. L’ambiance continue d’évoluer d’une piste à l’autre.
 
 Ces effets concernent les pistes de la bibliothèque lues en mode DSP local. Les fichiers restent intacts. Le CD physique, le PCM entier, le DoP, HQPlayer et les lecteurs réseau qui reçoivent le fichier original conservent leur propre sortie.
 

@@ -117,7 +117,7 @@ impl Masking {
 /// Bend just the part of the layer heading towards a full-scale peak.
 /// At half the remaining room the slope is still one. Leave existing overs alone.
 fn overlay(sample: f64, layer: f64) -> f64 {
-    if sample.abs() >= 1. {
+    if layer == 0. || sample.abs() >= 1. {
         return sample;
     }
     let room = 1. - sample.abs();

@@ -23,7 +23,10 @@ pub(crate) async fn transfer_pick_folder(
         pick(&transfer, || {
             app.dialog()
                 .file()
-                .set_title("Choisir le dossier de destination")
+                .set_title(crate::language::text(
+                    "Choisir le dossier de destination",
+                    "Choose the destination folder",
+                ))
                 .blocking_pick_folder()
                 .map(|file| {
                     file.into_path()

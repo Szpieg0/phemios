@@ -10,10 +10,7 @@ fn app_keys_apply_to_each_job_without_copying_the_local_principal_or_other_secre
             &json!({"capabilities":["fetch_service_keys"]}),
         )
         .unwrap();
-        assert_eq!(
-            body["service_keys"],
-            json!({"fanarttv":"fictional-key","acoustid":"another-key"})
-        );
+        assert_eq!(body["service_keys"], json!({"fanarttv":"fictional-key"}));
         assert_eq!(body["targets"], json!(["Signal"]));
         assert!(!body.to_string().contains("never-send"));
     }
@@ -82,4 +79,28 @@ fn discogs_credentials_are_attached_only_to_supported_explicit_label_images() {
     let mut without_token = original.clone();
     attach_discogs_token(&mut without_token, None, &json!({})).unwrap();
     assert_eq!(without_token, original);
+}
+
+#[test]
+fn the_acoustid_user_key_only_reaches_a_lookup_on_a_compatible_engine() {
+    let keys = json!({"acoustid":"fictional-app-key","acoustid_user":"fictional-user-key"});
+    let legacy = json!({"capabilities":["fetch_service_keys"]});
+    let current = json!({"capabilities":["fetch_service_keys","acoustid_user_key_v1"]});
+
+    for lookup in [json!({"identify":true}), json!({"operation":"analyze"})] {
+        let mut body = lookup.clone();
+        assert!(attach_service_keys(&mut body, &keys, &legacy).is_err());
+        assert_eq!(body, lookup);
+        attach_service_keys(&mut body, &keys, &current).unwrap();
+        assert!(body["service_keys"].get("acoustid").is_none());
+        assert_eq!(body["service_keys"]["acoustid_user"], "fictional-user-key");
+    }
+    for mut unrelated in [
+        json!({"covers":true}),
+        json!({"operation":"editions"}),
+        json!({"preview":true,"reference":"artist:example"}),
+    ] {
+        attach_service_keys(&mut unrelated, &keys, &legacy).unwrap();
+        assert!(unrelated.get("service_keys").is_none());
+    }
 }

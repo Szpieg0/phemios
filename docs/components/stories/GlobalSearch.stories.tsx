@@ -104,6 +104,110 @@ const meta = {
 } satisfies Meta<typeof Scene>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+export const Spelling: Story = {
+  render: () => (
+    <section class="global-search-page" style={{ width: "320px", "max-width": "100%" }}>
+      <GlobalSearchResults
+        reply={{
+          errors: [],
+          sources: [
+            {
+              source: "local",
+              approximate: true,
+              groups: {
+                albums: { items: [], total: 0, offset: 0, limit: 8 },
+                artists: {
+                  items: [
+                    {
+                      ...hit("local"),
+                      title: "Metallica",
+                      reference: "artist:@phemios/local/metallica",
+                      detail: "",
+                    },
+                  ],
+                  total: 1,
+                  offset: 0,
+                  limit: 8,
+                },
+              },
+            },
+            {
+              source: "server",
+              groups: {
+                artists: { items: [hit("server")], total: 1, offset: 0, limit: 8 },
+              },
+            },
+          ],
+        }}
+        kind="all"
+        busy={false}
+        onKind={() => {}}
+        onPage={() => {}}
+        artwork={(_, item) => <div class="artwork">{item.title}</div>}
+        actions={() => null}
+      />
+    </section>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.queryByRole("heading", { name: t("Albums") })).toBeNull();
+    expect(canvas.queryByText(t("Aucun résultat."))).toBeNull();
+    const count = canvas.getByText(t("Résultats proches · {0}", 1));
+    expect(count).toBeVisible();
+    expect(canvas.getByText(t("{0} résultat(s)", 1))).toBeVisible();
+    expect(canvas.getAllByRole("link", { name: "Metallica" })[0]).toHaveAttribute(
+      "href",
+      expect.stringContaining("metallica"),
+    );
+    const heading = count.parentElement!;
+    expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth + 1);
+    canvasElement.dataset.spellingChecked = "passed";
+  },
+};
+export const ShorterPage: Story = {
+  render: () => {
+    const [offset, setOffset] = createSignal(50);
+    return (
+      <GlobalSearchResults
+        reply={{
+          errors: [],
+          sources: [
+            {
+              source: "local",
+              approximate: true,
+              groups: {
+                artists: {
+                  items: offset() ? [] : [hit("local")],
+                  offset: offset(),
+                  total: 1,
+                  limit: 50,
+                },
+              },
+            },
+          ],
+        }}
+        kind="artists"
+        busy={false}
+        onKind={() => {}}
+        onPage={(source, value) => {
+          if (source === "local") setOffset(value);
+        }}
+        artwork={(_, item) => <div class="artwork">{item.title}</div>}
+        actions={() => null}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const first = canvas.getByRole("button", { name: t("Recharger la première page") });
+    await userEvent.click(first);
+    await waitFor(() =>
+      expect(canvas.getAllByRole("link", { name: "Les horizons" })[0]).toBeVisible(),
+    );
+    expect(first).not.toBeInTheDocument();
+    canvasElement.dataset.recoveredPage = "passed";
+  },
+};
 export const Sources: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);

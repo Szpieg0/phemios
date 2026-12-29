@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 /** Explicit partial coverage overrides placeholder defaults retained by FlacCompagnon. */
 export function selectedMeasurements(input: Record<string, unknown>): Record<string, unknown> {
   const names = input.analyses_run;
@@ -19,7 +20,7 @@ export function selectedMeasurements(input: Record<string, unknown>): Record<str
     names.length > 64 ||
     names.some((name) => typeof name !== "string" || name.length > 64)
   )
-    throw new Error("Couverture FlacCompagnon invalide.");
+    throw new Error(t("Couverture FlacCompagnon invalide."));
   const data = { ...input };
   const groups: Record<string, string[]> = {
     authenticity: ["detections", "lattice_score"],

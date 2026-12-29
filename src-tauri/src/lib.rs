@@ -12,6 +12,7 @@ mod album_video;
 mod analysis_import;
 mod articles;
 mod artist_pdf;
+mod assistant;
 mod awake;
 mod calendar;
 mod cd;
@@ -27,6 +28,7 @@ mod encyclopedia;
 mod exports;
 mod hqplayer;
 mod hqplayer_state;
+mod language;
 mod library_documents;
 mod library_folders;
 mod listenbrainz;
@@ -162,7 +164,7 @@ pub fn run() -> Result<(), tauri::Error> {
                         tauri::WebviewUrl::External(initial),
                     )
                     .window_features(features)
-                    .title("Phémios · Lecture TV")
+                    .title(language::text("Phémios · Lecture TV", "Phémios · TV playback"))
                     .inner_size(1280.0, 720.0)
                     .decorations(false)
                     .resizable(false)
@@ -274,8 +276,7 @@ pub fn run() -> Result<(), tauri::Error> {
             media_keys::media_keys_listen,
             #[cfg(target_os = "macos")]
             media_keys::media_keys_update,
-            #[cfg(target_os = "macos")]
-            menu::menu_language,
+            language::interface_language,
             #[cfg(target_os = "macos")]
             recognition::recognition_start,
             #[cfg(target_os = "macos")]
@@ -325,6 +326,10 @@ pub fn run() -> Result<(), tauri::Error> {
             cd::cd_eject,
             server_profile::aede_import_profile,
             concerts::concerts_config,
+            assistant::assistant_config,
+            assistant::assistant_test,
+            assistant::assistant_suggest,
+            assistant::assistant_dj_preview,
             concerts::ticketmaster_config,
             concerts::concerts_events,
             #[cfg(target_os = "macos")]

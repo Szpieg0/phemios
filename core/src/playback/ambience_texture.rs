@@ -52,7 +52,7 @@ pub(super) struct Radio {
     duration: f64,
     elapsed: f64,
     peak: f64,
-    strength: f64,
+    level: f64,
     whistle: f64,
     phase: f64,
     frequency: f64,
@@ -121,8 +121,14 @@ impl Ambience {
     pub(super) fn receiver(&mut self) -> [f64; 2] {
         let r = &mut self.radio;
         let rng = &mut self.noise;
+        let Some(progress) = r.progress(rng, self.dt) else {
+            // Clear reception leaves the programme untouched.
+            return [0.; 2];
+        };
         let loss = r.reception.next(rng, self.dt);
-        let burst = r.interference(rng, self.dt, self.noise_scale, loss);
+        let ramp = (progress / r.peak).min((1. - progress) / (1. - r.peak));
+        let envelope = r.level * ramp * ramp * (3. - 2. * ramp);
+        let burst = r.interference(rng, self.dt, self.noise_scale, loss, progress);
         let common = (0.009 + 0.019 * loss) * rng.white() * self.noise_scale + burst;
         let mut stereo = [0.; 2];
         for (channel, out) in stereo.iter_mut().enumerate() {
@@ -130,7 +136,7 @@ impl Ambience {
             r.high[channel] += self.filters[6] * (0.55 + 0.45 * loss) * (white - r.high[channel]);
             r.low[channel] +=
                 self.filters[5] * (1.1 - 0.7 * loss) * (r.high[channel] - r.low[channel]);
-            *out = r.high[channel] - r.low[channel];
+            *out = envelope * (r.high[channel] - r.low[channel]);
         }
         stereo
     }
@@ -140,42 +146,57 @@ impl Radio {
     pub(super) fn new(rng: &mut Noise) -> Self {
         Self {
             reception: Drift::new(rng),
-            wait: 0.2 + 1.5 * rng.unit(),
+            wait: 0.22 + 0.9 * rng.unit(),
             ..Self::default()
         }
     }
 
-    fn interference(&mut self, rng: &mut Noise, dt: f64, scale: f64, loss: f64) -> f64 {
-        self.wait -= dt;
-        if self.wait <= 0. {
-            self.duration = 0.04 + 1.55 * rng.unit().powi(2);
+    /// The wait counts only clear reception. Draw each burst and its following gap independently.
+    fn progress(&mut self, rng: &mut Noise, dt: f64) -> Option<f64> {
+        if self.elapsed >= self.duration {
+            self.wait -= dt;
+            if self.wait > 0. {
+                return None;
+            }
+            self.wait = 0.7 + 5.8 * rng.unit().powi(2);
+            self.duration = 0.18 + 2.7 * rng.unit().powi(2);
             self.elapsed = 0.;
-            self.peak = 0.05 + 0.9 * rng.unit();
-            self.strength = 0.024 + 0.068 * rng.unit();
+            self.peak = 0.07 + 0.58 * rng.unit();
+            self.level = 0.22 + 0.78 * rng.unit().powi(2);
+            self.high = [0.; 2];
+            self.low = [0.; 2];
             self.whistle = if rng.unit() < 0.4 {
                 0.019 + 0.026 * rng.unit()
             } else {
                 0.
             };
+            self.phase = 0.;
             self.frequency = 750. + 1450. * rng.unit();
             self.drift = 1300. * (rng.unit() - 0.5);
             self.sputter = rng.unit();
-            self.wait = self.duration + 0.1 + (6. - 4. * loss) * rng.unit().powi(2);
         }
-        if self.elapsed >= self.duration {
-            return 0.;
-        }
-        let u = self.elapsed / self.duration;
+        let progress = self.elapsed / self.duration;
         self.elapsed += dt;
-        let envelope = (u / self.peak).min((1. - u) / (1. - self.peak));
+        Some(progress)
+    }
+
+    fn interference(
+        &mut self,
+        rng: &mut Noise,
+        dt: f64,
+        scale: f64,
+        loss: f64,
+        progress: f64,
+    ) -> f64 {
         if rng.unit() < dt * (15. + 70. * loss) {
             self.sputter = rng.unit().powi(2);
         }
-        let mut burst = self.strength * (0.3 + self.sputter) * rng.white() * scale;
+        let mut burst = 0.08 * (0.3 + self.sputter) * rng.white() * scale;
         if self.whistle > 0. {
-            self.phase += std::f64::consts::TAU * dt * (self.frequency + self.drift * u * u);
+            self.phase +=
+                std::f64::consts::TAU * dt * (self.frequency + self.drift * progress * progress);
             burst += self.whistle * self.phase.sin();
         }
-        envelope * burst
+        burst
     }
 }

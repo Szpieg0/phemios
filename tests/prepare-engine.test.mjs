@@ -75,6 +75,52 @@ test("the embedded engine builds offline from the exact prepared client source",
     assert.equal(versions.aede, release.version);
   }));
 
+test("the release key reaches the engine compiler and the sidecar confirms its baked default", async () =>
+  fixture(async ({ root, source, binary, run }) => {
+    const key = "fictional-app-key";
+    const env = {
+      PHEMIOS_ACOUSTID_APP_KEY: key,
+      PHEMIOS_REQUIRE_ACOUSTID_APP_KEY: "1",
+    };
+    for (const embedded of [false, true]) {
+      const prepared = prepareEngine({
+        root,
+        env,
+        prepare: async () => ({ ...release, source }),
+        run: (command, args, cwd, environment) => {
+          assert.ok(!args.join(" ").includes(key));
+          if (command === binary)
+            return JSON.stringify({
+              aede: release.version,
+              flaccompagnon: "0.9.6",
+              acoustid_default_app_key: embedded,
+            });
+          if (command === "cargo") assert.equal(environment.AEDE_ACOUSTID_DEFAULT_APP_KEY, key);
+          else assert.equal(environment?.AEDE_ACOUSTID_DEFAULT_APP_KEY, undefined);
+          return run(command, args, cwd);
+        },
+      });
+      if (embedded) await prepared;
+      else {
+        await assert.rejects(prepared, /did not embed an AcoustID application key/);
+        assert.ok(!existsSync(join(root, "src-tauri", "binaries", "versions.json")));
+      }
+    }
+    const manifest = readFileSync(join(root, "src-tauri", "binaries", "versions.json"), "utf8");
+    assert.ok(!manifest.includes(key));
+  }));
+
+test("release preparation refuses missing or malformed AcoustID keys before compiling", async () => {
+  for (const [env, message] of [
+    [{ PHEMIOS_REQUIRE_ACOUSTID_APP_KEY: "1" }, /release variable/],
+    [{ PHEMIOS_ACOUSTID_APP_KEY: "first\nsecond" }, /is invalid/],
+  ])
+    await assert.rejects(
+      prepareEngine({ env, prepare: () => assert.fail("key validation must run first") }),
+      message,
+    );
+});
+
 test("unverified binary/source overrides cannot bypass the stable-source update", async () => {
   for (const env of [
     { PHEMIOS_AEDE_BINARY: "/unused/executable" },
