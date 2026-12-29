@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import "../../../src/components/LibraryTools.css";
 import { CatalogueDisclosure } from "../../../src/components/CatalogueDisclosure";
 import { FilmChaptersView } from "../../../src/components/FilmChaptersView";
@@ -22,7 +22,7 @@ const meta = { title: "Catalog/FilmChapters", component: FilmChaptersView } sati
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Page(props: { initial: Film[] }) {
+function Page(props: { initial: Film[]; rated?: boolean }) {
   const [films, setFilms] = createSignal(props.initial);
   return (
     <section class="page album-page">
@@ -35,8 +35,13 @@ function Page(props: { initial: Film[] }) {
           <FilmChaptersView
             films={films()}
             busy={false}
+            onCheck={async (chosen) => ({ ...chosen, personal: props.rated ?? chosen.personal })}
             onSplit={(chosen, split) =>
-              setFilms(films().map((row) => (row === chosen ? { ...row, split } : row)))
+              setFilms(
+                films().map((row) =>
+                  row.reference === chosen.reference ? { ...chosen, split } : row,
+                ),
+              )
             }
           />
         </CatalogueDisclosure>
@@ -44,31 +49,31 @@ function Page(props: { initial: Film[] }) {
     </section>
   );
 }
-const args = { films: [], busy: false, onSplit: () => {} };
+const args = { films: [], busy: false, onCheck: async (film: Film) => film, onSplit: () => {} };
 
-/** A rated film is divided only after the listener has read what happens to the rating. */
+/** A film rated since the page was opened is divided only after the listener has read what happens to the rating. */
 export const Rated: Story = {
   args,
-  render: () => <Page initial={[film(1, { personal: true })]} />,
+  render: () => <Page rated initial={[film(1)]} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
     const box = () => canvas.getByRole("checkbox", { name: "Diviser en chapitres" });
     expect(box()).not.toBeChecked();
     await userEvent.click(box());
-    const dialog = within(page.getByRole("alertdialog"));
+    const dialog = within(await page.findByRole("alertdialog"));
     expect(box()).not.toBeChecked();
     await userEvent.click(dialog.getByRole("button", { name: "Annuler" }));
     expect(page.queryByRole("alertdialog")).toBeNull();
     expect(box()).not.toBeChecked();
     await userEvent.click(box());
-    await userEvent.click(page.getByRole("button", { name: "Diviser le film" }));
-    expect(box()).toBeChecked();
+    await userEvent.click(await page.findByRole("button", { name: "Diviser le film" }));
+    await waitFor(() => expect(box()).toBeChecked());
     expect(canvas.getByText(/prochain scan/)).toBeVisible();
     // Taking back a choice that was not applied yet hides nothing.
     await userEvent.click(box());
+    await waitFor(() => expect(box()).not.toBeChecked());
     expect(page.queryByRole("alertdialog")).toBeNull();
-    expect(box()).not.toBeChecked();
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
     canvasElement.dataset.filmChaptersChecked = "passed";
   },

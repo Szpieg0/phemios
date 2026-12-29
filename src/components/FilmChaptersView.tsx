@@ -8,10 +8,14 @@ import { ConfirmationDialog } from "./ConfirmationDialog";
 export function FilmChaptersView(props: {
   films: readonly Film[];
   busy: boolean;
+  /** The film as Aède knows it now, or nothing when that cannot be confirmed. */
+  onCheck: (film: Film) => Promise<Film | undefined>;
   onSplit: (film: Film, split: boolean) => void;
 }) {
   const [asked, setAsked] = createSignal<Film>();
-  const choose = (film: Film) => {
+  const choose = async (shown: Film) => {
+    const film = await props.onCheck(shown);
+    if (!film) return;
     // Personal facts describe the present tracks, so they only leave when the listing changes.
     if (film.personal && film.split === film.listed) setAsked(film);
     else props.onSplit(film, !film.split);
@@ -30,7 +34,7 @@ export function FilmChaptersView(props: {
               onChange={(event) => {
                 // The saved choice, not the click, decides what the switch shows.
                 event.currentTarget.checked = film.split;
-                choose(film);
+                void choose(film);
               }}
             >
               {props.films.length > 1
@@ -42,7 +46,7 @@ export function FilmChaptersView(props: {
                 ? t("{0} chapitres, {1} nommés", film.chapters, film.named)
                 : t("Les chapitres de ce film sont illisibles pour le moment.")}
               <Show when={film.split !== film.listed}>
-                {" "}
+                {" · "}
                 {t("Ce choix sera appliqué au prochain scan.")}
               </Show>
             </p>
