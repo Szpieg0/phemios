@@ -318,8 +318,11 @@ export const Bluray: Story = {
     const modes = c.getAllByRole("radio");
     expect(modes.map((mode) => mode.textContent)).toEqual(["CD", "DVD", "Blu-ray"]);
     expect(modes[2]).toHaveAttribute("aria-checked", "true");
-    // One line: the switch must not wrap or clip its longest label.
-    expect(new Set(modes.map((mode) => mode.getBoundingClientRect().top)).size).toBe(1);
+    // One under another, equally wide, without clipping the longest label.
+    const boxes = modes.map((mode) => mode.getBoundingClientRect());
+    expect(new Set(boxes.map((box) => `${box.left} ${box.width}`)).size).toBe(1);
+    expect(boxes[1]!.top).toBeGreaterThanOrEqual(boxes[0]!.bottom);
+    expect(boxes[2]!.top).toBeGreaterThanOrEqual(boxes[1]!.bottom);
     for (const mode of modes) expect(mode.scrollWidth).toBeLessThanOrEqual(mode.clientWidth);
     expect(c.queryByRole("button", { name: t("Menu du DVD") })).toBeNull();
     expect(c.queryByRole("combobox", { name: t("Titre DVD") })).toBeNull();

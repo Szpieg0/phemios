@@ -6004,7 +6004,6 @@
   "Le lecteur vidéo n’a pas confirmé la lecture.": "The video player did not confirm playback.",
   "Reprendre": "Resume",
   "MTV — premier jour": "MTV — first day",
-  "CD, DVD et Blu-ray": "CD, DVD and Blu-ray",
   "Type de disque": "Disc type",
   "Ouvrir un dossier Blu-ray": "Open a Blu-ray folder",
   "Fermer le Blu-ray": "Close the Blu-ray",
@@ -6039,5 +6038,6 @@
   "Chemin vidéo invalide.": "Invalid video path.",
   "Les chemins réseau UNC ne sont pas pris en charge.": "UNC network paths are not supported.",
   "Lecteur vidéo natif invalide.": "Invalid native video player.",
-  "Ouvrir un dossier Blu-ray (BDMV)": "Open a Blu-ray folder (BDMV)"
+  "Ouvrir un dossier Blu-ray (BDMV)": "Open a Blu-ray folder (BDMV)",
+  "CD, DVD et Blu‑ray": "CD, DVD and Blu‑ray"
 }
