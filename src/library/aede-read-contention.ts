@@ -9,10 +9,13 @@ const transientRead = [
 
 /** Give read-only requests one owner-bound retry after short storage contention. */
 export async function afterAedeReadContention<T>(read: () => Promise<T>, current: () => boolean) {
+  const started = Date.now();
   try {
     return await read();
   } catch (failure) {
     if (!current()) return;
+    // Do not start a second native retry cycle after a server wait.
+    if (Date.now() - started >= 2000) throw failure;
     const message = errorMessage(failure);
     if (!transientRead.some((key) => message === key || message === t(key))) throw failure;
     await new Promise<void>((resolve) => setTimeout(resolve, 1000));

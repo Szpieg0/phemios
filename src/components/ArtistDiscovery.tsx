@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import { t } from "../i18n";
-import { requestAede } from "../platform/desktop";
+import { presentationRead } from "../library/presentation-read";
 import { sourceCapabilities } from "../library/album-visibility";
 import { parseArtistDiscovery } from "../library/artist-discovery";
 import { createCatalogDetail } from "../library/catalog-detail";
@@ -25,13 +25,12 @@ export function ArtistDiscovery(props: { reference: string }) {
       )
         return;
       return parseArtistDiscovery(
-        await requestAede(
+        await presentationRead(
           "/api/me/v1/presentation/artist-discovery",
           { ref },
-          "GET",
-          null,
           source,
           owner,
+          admission.current,
         ),
         ref,
       );
