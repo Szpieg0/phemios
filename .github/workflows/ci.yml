@@ -30,7 +30,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - uses: dtolnay/rust-toolchain@stable
+      # Keep rustfmt and Clippy on the locally verified toolchain.
+      - uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
       - name: Install build tools for the embedded engine
@@ -40,6 +41,8 @@ jobs:
       - run: npm ci
       - name: Prepare the pinned Aède source before offline vendor checks
         run: node scripts/audio-source.mjs
+      - name: Check Rust formatting before compiling the engine
+        run: cargo fmt -- --check
       - name: Test and build Phémios with its embedded engine
         run: bash tools/check.sh
       - name: Check the committed lockfiles
