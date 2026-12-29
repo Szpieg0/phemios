@@ -461,9 +461,9 @@ pub(crate) async fn dvd(
                 let mut mounted = if matches!(source_kind,Kind::Disc) { mounted_dvds()? } else { Vec::new() };
                 let path = if mounted.len()==1 { PathBuf::from(&mounted[0].1.path) } else {
                     let file = match source_kind {
-                        Kind::Iso => app.dialog().file().set_title("Ouvrir une image ISO de DVD").add_filter("DVD ISO", &["iso"]).blocking_pick_file(),
-                        Kind::Disc => app.dialog().file().set_title("Sélectionner le DVD monté").blocking_pick_folder(),
-                        Kind::Folder => app.dialog().file().set_title("Ouvrir un dossier VIDEO_TS").blocking_pick_folder(),
+                        Kind::Iso => app.dialog().file().set_title(crate::language::text("Ouvrir une image ISO de DVD", "Open a DVD ISO image")).add_filter("DVD ISO", &["iso"]).blocking_pick_file(),
+                        Kind::Disc => app.dialog().file().set_title(crate::language::text("Sélectionner le DVD monté", "Select the mounted DVD")).blocking_pick_folder(),
+                        Kind::Folder => app.dialog().file().set_title(crate::language::text("Ouvrir un dossier VIDEO_TS", "Open a VIDEO_TS folder")).blocking_pick_folder(),
                     };
                     let Some(file) = file else { return Ok(Value::Null); };
                     file.into_path().map_err(|_| "Source DVD invalide.")?

@@ -68,28 +68,18 @@ static FRENCH: Labels = Labels {
     close_window: "Fermer la fenêtre",
 };
 
-fn labels(language: &str) -> Result<&'static Labels, String> {
-    match language {
-        "en" => Ok(&ENGLISH),
-        "fr" => Ok(&FRENCH),
-        _ => Err("Préférences invalides.".into()),
-    }
+fn labels(french: bool) -> &'static Labels {
+    if french { &FRENCH } else { &ENGLISH }
 }
 
 /// The interface sends its own language as soon as it has restored its preferences.
 pub(crate) fn install(app: &tauri::App) -> tauri::Result<()> {
-    apply(app.handle(), &ENGLISH)
+    apply(app.handle(), false)
 }
 
-/// Replace the menu bar's texts without a restart. A synchronous command runs on the main thread
-/// and in call order, so the last selected language always wins.
-#[tauri::command]
-pub(crate) fn menu_language(version: u32, language: &str, app: AppHandle) -> Result<(), String> {
-    crate::aede::bridge(version)?;
-    apply(&app, labels(language)?).map_err(|error| error.to_string())
-}
-
-fn apply(handle: &AppHandle, text: &Labels) -> tauri::Result<()> {
+/// Replace the menu bar's texts; it must run on the main thread.
+pub(crate) fn apply(handle: &AppHandle, french: bool) -> tauri::Result<()> {
+    let text = labels(french);
     let application = SubmenuBuilder::new(handle, "Phémios")
         .about_with_text(
             text.about,

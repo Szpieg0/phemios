@@ -1,7 +1,7 @@
 import { createRoot } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
 import { changeLanguage } from "../i18n";
-import { followMenuLanguage } from "./menu-language";
+import { followNativeLanguage } from "./native-language";
 
 afterEach(() => changeLanguage("fr"));
 
@@ -9,7 +9,7 @@ it("publishes the current language, then each change while the application runs"
   changeLanguage("en");
   const publish = vi.fn(async () => {});
   const dispose = createRoot((dispose) => {
-    followMenuLanguage({ supported: async () => true, publish });
+    followNativeLanguage({ supported: async () => true, publish });
     return dispose;
   });
   await vi.waitFor(() => expect(publish.mock.calls).toEqual([["en"]]));
@@ -22,10 +22,10 @@ it("publishes the current language, then each change while the application runs"
   expect(publish).toHaveBeenCalledTimes(3);
 });
 
-it("never calls a host without a native menu bar", async () => {
+it("never calls a host without language support", async () => {
   const publish = vi.fn(async () => {});
   await createRoot(async (dispose) => {
-    followMenuLanguage({ supported: async () => false, publish });
+    followNativeLanguage({ supported: async () => false, publish });
     await Promise.resolve();
     changeLanguage("en");
     dispose();
@@ -33,11 +33,11 @@ it("never calls a host without a native menu bar", async () => {
   expect(publish).not.toHaveBeenCalled();
 });
 
-it("reports a refused menu update and still follows the next change", async () => {
+it("reports a refused update and still follows the next change", async () => {
   const report = vi.fn();
   const publish = vi.fn().mockRejectedValueOnce(new Error("refused")).mockResolvedValue(undefined);
   const dispose = createRoot((dispose) => {
-    followMenuLanguage({ supported: async () => true, publish, report });
+    followNativeLanguage({ supported: async () => true, publish, report });
     return dispose;
   });
   await vi.waitFor(() => expect(report).toHaveBeenCalledOnce());

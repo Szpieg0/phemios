@@ -1,8 +1,8 @@
 import { createEffect, createSignal } from "solid-js";
 import { locale, type Language } from "../i18n";
 
-/** Keep the native menu bar in the interface language; hosts without one are never called. */
-export function followMenuLanguage(host: {
+/** Keep system menus and dialogs in the interface language; an older host is never called. */
+export function followNativeLanguage(host: {
   supported: () => Promise<boolean>;
   publish: (language: Language) => Promise<void>;
   report?: (failure: unknown) => void;

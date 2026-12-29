@@ -1095,11 +1095,11 @@ export async function listenForMediaKeys(callback: (action: MediaKey) => void): 
 export const publishMediaKeys = (title: string | null, playing: boolean, canResume = false) =>
   nativeCall<void>("media_keys_update", { title, playing, canResume });
 
-/** Only macOS has a native menu bar; it follows the interface language while running. */
-export const menuLanguageSupported = async () =>
-  (await getRuntimeInfo()).capabilities?.includes("menu_language_v1") === true;
-export const publishMenuLanguage = (language: Language) =>
-  nativeCall<void>("menu_language", { language });
+/** System dialogs and the macOS menu bar follow the interface language while running. */
+export const nativeLanguageSupported = async () =>
+  (await getRuntimeInfo()).capabilities?.includes("interface_language_v1") === true;
+export const publishNativeLanguage = (language: Language) =>
+  nativeCall<void>("interface_language", { language });
 
 /** Narrow main-window placement operations; native code validates and fits connected screens. */
 export const readWindowPlacement = () => nativeCall<unknown | null>("window_placement_read");
