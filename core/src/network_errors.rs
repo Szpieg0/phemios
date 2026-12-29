@@ -151,6 +151,8 @@ pub(super) fn request_failure(
             Some("file_tags_fingerprint_failed") => return "Chromaprint n’a pas pu analyser ce fichier : vérifiez le format, sa durée et son accès. Aucun fichier n’a été modifié.".into(),
             Some("file_tags_acoustid_unavailable") => return "Impossible de joindre AcoustID. Réessayez la recherche plus tard ; les fichiers restent inchangés.".into(),
             Some("file_tags_musicbrainz_unavailable") => return "Impossible de récupérer les éditions MusicBrainz. Réessayez plus tard.".into(),
+            Some("file_tags_acoustid_application_key_invalid") => return "AcoustID ne reconnaît pas la clé d’application. Vérifiez-la dans Préférences → Sources externes (ou sur le serveur Aède utilisé).".into(),
+            Some("file_tags_acoustid_user_key_invalid") => return "AcoustID ne reconnaît pas votre clé utilisateur. Vérifiez-la dans Préférences → Sources externes (ou sur le serveur Aède utilisé).".into(),
             Some("file_tags_acoustid_refused") => return "AcoustID a refusé la recherche. Vérifiez la clé d’application configurée.".into(),
             _ => {},
         }
