@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { selectedMeasurements } from "./coverage";
 import { analysisMeasurements } from "./measurements";
 export type AnalysisRecord = Record<string, unknown>;
@@ -6,7 +7,7 @@ export const ANALYSIS_IMPORT_BYTES = 16 * 1024 * 1024;
 export const ANALYSIS_IMPORT_FILES = 2000;
 export function record(value: unknown): AnalysisRecord {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new Error("Données FlacCompagnon invalides.");
+    throw new Error(t("Données FlacCompagnon invalides."));
   return value as AnalysisRecord;
 }
 export const text = (value: unknown): string => (typeof value === "string" ? value : "");
@@ -16,12 +17,12 @@ function optionalRecord(value: unknown): AnalysisRecord {
 function measured(value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER) {
   if (value === null || value === undefined) return undefined;
   if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max)
-    throw new Error("Mesure FlacCompagnon invalide.");
+    throw new Error(t("Mesure FlacCompagnon invalide."));
   return value;
 }
 function flag(value: unknown) {
   if (value === null || value === undefined) return undefined;
-  if (typeof value !== "boolean") throw new Error("Données FlacCompagnon invalides.");
+  if (typeof value !== "boolean") throw new Error(t("Données FlacCompagnon invalides."));
   return value;
 }
 function detectionReading(row: AnalysisRecord, data: AnalysisRecord, detection: AnalysisRecord) {
@@ -102,7 +103,7 @@ export function retainedAuthenticity(value: unknown) {
 export function analysisModel(value: unknown) {
   const row = record(value);
   if (row.source !== undefined && row.source !== "flaccompagnon")
-    throw new Error("Source d’analyse non prise en charge.");
+    throw new Error(t("Source d’analyse non prise en charge."));
   const data = selectedMeasurements(row.source_data == null ? row : record(row.source_data));
   for (const [key, limit] of Object.entries({
     file_name: 1024,
@@ -113,7 +114,7 @@ export function analysisModel(value: unknown) {
   })) {
     const value = data[key];
     if (value != null && (typeof value !== "string" || value.length > limit))
-      throw new Error("Données FlacCompagnon invalides.");
+      throw new Error(t("Données FlacCompagnon invalides."));
   }
   for (const key of ["rms_dbfs", "crest_factor_db"]) measured(data[key], -Infinity, Infinity);
   measured(data.samples_per_channel);
@@ -139,18 +140,18 @@ export function analysisModel(value: unknown) {
     stored = measured(evidence.stored_bits, 0, 64);
   for (const value of [channels, bits, effective, stored])
     if (value !== undefined && !Number.isInteger(value))
-      throw new Error("Mesure FlacCompagnon invalide.");
+      throw new Error(t("Mesure FlacCompagnon invalide."));
   const md5State = text(md5.state) || (data.analyses_run == null ? text(row.md5_state) : "");
   if (md5State && !["Match", "Mismatch", "NoSignature", "Present", "Error"].includes(md5State))
-    throw new Error("État MD5 FlacCompagnon invalide.");
+    throw new Error(t("État MD5 FlacCompagnon invalide."));
   if (text(detection.detail).length > 32768 || text(md5.detail).length > 16384)
-    throw new Error("Données FlacCompagnon invalides.");
+    throw new Error(t("Données FlacCompagnon invalides."));
   for (const [field, pattern] of [
     ["file_md5", /^[a-f0-9]{32}$/i],
     ["file_crc32", /^[a-f0-9]{8}$/i],
   ] as const)
     if (data[field] != null && !pattern.test(text(data[field])))
-      throw new Error("Empreinte de fichier invalide.");
+      throw new Error(t("Empreinte de fichier invalide."));
   const peaks = optionalRecord(data.loudness_peaks);
   const loudnessPeaks = ["momentary", "short_term"].flatMap((kind) => {
     const peak = optionalRecord(peaks[kind]),
@@ -213,12 +214,12 @@ export function parseAnalysisDocument(document: string): unknown[] {
     document.length > ANALYSIS_IMPORT_BYTES ||
     new TextEncoder().encode(document).length > ANALYSIS_IMPORT_BYTES
   )
-    throw new Error("Le rapport dépasse la limite de 16 Mio.");
+    throw new Error(t("Le rapport dépasse la limite de 16 Mio."));
   let value: unknown;
   try {
     value = JSON.parse(document);
   } catch {
-    throw new Error("Le fichier JSON est illisible.");
+    throw new Error(t("Le fichier JSON est illisible."));
   }
   const root = record(value);
   let report = root;
@@ -231,7 +232,7 @@ export function parseAnalysisDocument(document: string): unknown[] {
   }
   const files = Array.isArray(report.files) ? report.files : [report];
   if (!files.length || files.length > ANALYSIS_IMPORT_FILES)
-    throw new Error("Le rapport doit contenir entre 1 et 2 000 fichiers.");
+    throw new Error(t("Le rapport doit contenir entre 1 et 2 000 fichiers."));
   for (const file of files) {
     const row = record(file);
     if (!text(row.file_name) || typeof row.format !== "string" || row.source_data !== undefined)

@@ -1,6 +1,7 @@
 import { createRoot, createSignal } from "solid-js";
 import { expect, it, vi } from "vitest";
 import { createDvdPlayback } from "./playback";
+import { changeLanguage, locale } from "../i18n";
 import type { AccountSession } from "../library/server";
 import type { DvdAction } from "./model";
 const token = "00000000000000000000000000000001";
@@ -44,6 +45,28 @@ function fixture(call: (action: DvdAction) => Promise<unknown>) {
     return { dvd, dispose, setOwner, setAllowed, prepare };
   });
 }
+it("translates errors reported inside DVD status without translating disc titles", async () => {
+  vi.useFakeTimers();
+  const previous = locale();
+  changeLanguage("en");
+  const name = "Le lecteur DVD s’est arrêté.";
+  const f = fixture(async (action) =>
+    action.kind === "select"
+      ? { token, name }
+      : { token, media: { ...media, name, error: action.kind === "status" ? name : "" } },
+  );
+  try {
+    await f.dvd.open("folder");
+    await vi.advanceTimersByTimeAsync(250);
+    expect(f.dvd.selection()?.media.name).toBe(name);
+    expect(f.dvd.error()).toBe("The DVD player stopped.");
+  } finally {
+    f.dispose();
+    changeLanguage(previous);
+    vi.useRealTimers();
+  }
+});
+
 it("cancelling the picker leaves the current audio untouched", async () => {
   const f = fixture(async () => null);
   try {

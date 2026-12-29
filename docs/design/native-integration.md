@@ -14,6 +14,10 @@ The optional native [ListenBrainz service](listenbrainz.md) owns per-account cre
 
 Frontend reloads read the process-owned public identity through the optional `native_session_read` bridge capability. This restores the exact local/server login ticket without persisting a password/bearer or silently choosing another account. Explicit actions and provider disposal retire pending restoration replies. Older native hosts keep the manual Disconnect recovery action when their still-active session refuses a login. New native commands require the next native build; frontend recovery controls remain compatible with already running hosts.
 
+## Native dialog titles
+
+The client only publishes the current interface language to a host advertising \`interface_language_v1\`. The synchronous \`interface_language\` command validates the bridge version and the value (\`fr\` or \`en\`) before updating titles for subsequently opened dialogs. A host without this capability receives no language command.
+
 ## Connection feedback and enrichment cancellation
 
 Typed Aède requests and synchronizations report transport availability against their captured opaque native session, independently for local and remote sources. A single shell notification presents unreachable-source errors in a stable slot after the catalogue header; per-view Feedback suppresses those duplicate transport messages while preserving permissions, malformed responses and unrelated provider failures. Logout/engine stop clears the corresponding state immediately; old-login replies cannot change the next account's indicator. Confirmed recovery retries opted-in failed reads once, never mutations or playback. Cancelled diagnostic reads remain cancelled. Cached catalogue navigation remains available.

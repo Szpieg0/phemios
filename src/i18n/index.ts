@@ -17,7 +17,8 @@ export function translate(value: Language, message: string, ...parameters: unkno
   const canonical = Object.hasOwn(dictionary, message)
     ? message
     : (originals.get(message) ?? message);
-  const template = value === "en" ? (dictionary[canonical] ?? message) : canonical;
+  const template =
+    value === "en" && Object.hasOwn(dictionary, canonical) ? dictionary[canonical]! : canonical;
   return template.replace(/\{(\d+)\}/g, (placeholder, index: string) =>
     Number(index) < parameters.length ? String(parameters[Number(index)]) : placeholder,
   );

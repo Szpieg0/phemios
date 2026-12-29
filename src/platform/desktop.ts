@@ -13,7 +13,8 @@ import { aedeDiagnostics } from "../library/aede-diagnostics";
 import { concertConfig } from "../concerts/config";
 import { engineVersions } from "../library/product-versions";
 import { wikipediaDocument } from "../encyclopedia/document";
-import { t } from "../i18n";
+import { t, type Language } from "../i18n";
+import { nativeMessage } from "../i18n/native-message";
 import { referenceSource, type SourceId } from "../library/sources";
 import { applicationFaultLocation } from "./diagnostic-location";
 import { invoke, isTauri, Channel, convertFileSrc } from "@tauri-apps/api/core";
@@ -154,7 +155,9 @@ async function nativeCall<T>(command: string, args: Record<string, unknown> = {}
       )[error];
       if (typeof cause === "string") recordDiagnostic("hqplayer_connection_failure", cause);
     }
-    throw new Error(typeof error === "string" ? t(error) : t("Opération native impossible."));
+    throw new Error(
+      typeof error === "string" ? nativeMessage(error) : t("Opération native impossible."),
+    );
   }
 }
 let authorizationId = 0;
@@ -1093,6 +1096,12 @@ export async function listenForMediaKeys(callback: (action: MediaKey) => void): 
 
 export const publishMediaKeys = (title: string | null, playing: boolean, canResume = false) =>
   nativeCall<void>("media_keys_update", { title, playing, canResume });
+
+/** System dialog titles follow the interface language while running. */
+export const nativeLanguageSupported = async () =>
+  (await getRuntimeInfo()).capabilities?.includes("interface_language_v1") === true;
+export const publishNativeLanguage = (language: Language) =>
+  nativeCall<void>("interface_language", { language });
 
 /** Narrow main-window placement operations; native code validates and fits connected screens. */
 export const readWindowPlacement = () => nativeCall<unknown | null>("window_placement_read");
