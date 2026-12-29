@@ -61,6 +61,8 @@ test("local development admits owned crates but refuses changed or escaped vendo
       "aede-moods",
       "aede-accounts",
       "aede-annotations",
+      "aede-collections",
+      "aede-history",
       "aede-query",
       "aede-mcp",
     ]) {
@@ -78,8 +80,10 @@ test("local development admits owned crates but refuses changed or escaped vendo
     assert.deepEqual([...(await localDevelopmentPackages(root, metadata))].sort(), [
       "aede-accounts",
       "aede-annotations",
+      "aede-collections",
       "aede-core",
       "aede-devices",
+      "aede-history",
       "aede-mcp",
       "aede-moods",
       "aede-query",

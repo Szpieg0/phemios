@@ -41,6 +41,8 @@ export async function localDevelopmentPackages(root, metadata) {
       "aede-moods",
       "aede-accounts",
       "aede-annotations",
+      "aede-collections",
+      "aede-history",
       "aede-query",
     ])
       owned.add(name);
