@@ -162,7 +162,7 @@ export function GlobalSearchPage(props: {
       const cached = library.globalSearch.get(key);
       if (cached) return cached;
       const reply = await searchEngines(
-        input,
+        { ...input, approximate: true },
         (path, query, source, owner) => requestAede(path, query, "GET", null, source, owner),
         admission.current,
         (data) => {
@@ -235,6 +235,17 @@ export function GlobalSearchPage(props: {
       ),
   );
   const waitingForLists = () => lists.loading() && !lists.current();
+  const listsEmpty = () => {
+    const page = lists.current();
+    return (
+      !!page &&
+      !lists.loading() &&
+      !lists.error() &&
+      !page.errors.length &&
+      !page.items.length &&
+      !page.more
+    );
+  };
   const waitingForRadios = () => radios.loading() && !radios.current();
   const waitingForPodcasts = () => podcasts.loading() && !podcasts.current();
   const waiting = () =>
@@ -341,6 +352,7 @@ export function GlobalSearchPage(props: {
           reply={results()}
           kind={musicKind()}
           busy={read.loading()}
+          hideEmpty={!!read.error() || (kind() === "all" && !listsEmpty())}
           onKind={chooseKind}
           onPage={changePage}
           artwork={(category, item) => (
@@ -365,21 +377,14 @@ export function GlobalSearchPage(props: {
           )}
         />
       </Show>
-      <Show when={(kind() === "all" || kind() === "m3u") && !waitingForLists()}>
+      <Show when={((kind() === "all" && !listsEmpty()) || kind() === "m3u") && !waitingForLists()}>
         <section class="global-search-group">
           <h2>{t("Listes de lecture M3U")}</h2>
           <Feedback error persistent message={lists.error()} />
           <For each={lists.current()?.errors ?? []}>
             {(error) => <Feedback error persistent message={error} />}
           </For>
-          <Show
-            when={
-              !lists.loading() &&
-              lists.current() &&
-              !lists.current()!.errors.length &&
-              !lists.current()!.items.length
-            }
-          >
+          <Show when={listsEmpty()}>
             <EmptyState icon="search">{t("Aucun résultat.")}</EmptyState>
           </Show>
           <For each={(lists.current()?.items ?? []).slice(0, kind() === "all" ? 8 : undefined)}>

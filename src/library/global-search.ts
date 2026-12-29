@@ -29,6 +29,7 @@ export interface GlobalPage {
 export interface SourceSearch {
   source: SourceId;
   groups: Partial<Record<GlobalKind, GlobalPage>>;
+  approximate?: boolean;
   collectionExpressions?: CollectionExpressions;
 }
 export const collectionResultKinds = ["all", "albums", "artists", "tracks"] as const;
@@ -131,6 +132,8 @@ export async function searchEngines(
     kind: GlobalKind | "all";
     offset: number;
     limit: number;
+    /** Only the manually submitted global results page may request spelling suggestions. */
+    approximate?: boolean;
     owners: readonly SearchOwner[];
     offsets?: Partial<Record<SourceId, number>>;
   },
@@ -183,6 +186,11 @@ export async function searchEngines(
             t("Mettez à jour Aède pour rechercher des œuvres, enregistrements et éditions."),
           );
         const includeMusic = extended && input.kind === "all";
+        const allowSpelling =
+          input.approximate &&
+          !collectionSearchInput(input.query) &&
+          collectionResultKinds.some((kind) => kind === input.kind) &&
+          status.capabilities.includes("global_search_spelling_v1");
         const raw = await request(
           "/api/me/v1/global-search",
           {
@@ -191,6 +199,7 @@ export async function searchEngines(
             offset: String(offset),
             limit: String(input.limit),
             ...(includeMusic ? { music: "true" } : {}),
+            ...(allowSpelling ? { approximate: "true" } : {}),
           },
           owner.source,
           owner.session,
@@ -213,9 +222,16 @@ export async function searchEngines(
         const collectionExpressions = parseCollectionExpressions(
           (raw as { collection_expressions?: unknown }).collection_expressions,
         );
+        const { approximate } = raw as { approximate?: unknown };
+        if (
+          (approximate !== undefined && typeof approximate !== "boolean") ||
+          (approximate && (!allowSpelling || Object.keys(collectionExpressions).length))
+        )
+          throw Error(t("Réponse de recherche Aède invalide."));
         result = {
           source: owner.source,
           groups,
+          ...(approximate ? { approximate: true } : {}),
           ...(Object.keys(collectionExpressions).length ? { collectionExpressions } : {}),
         };
       } catch (failure) {

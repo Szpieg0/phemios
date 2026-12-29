@@ -29,6 +29,61 @@ function page(offset = 0) {
     },
   };
 }
+it("requests spelling only on submitted plain searches with a compatible engine", async () => {
+  const request = async (enabled: boolean, supported: boolean, query = "Matalica") => {
+    const allowed = enabled && supported && query === "Matalica";
+    return searchEngines(
+      {
+        query,
+        kind: "artists",
+        offset: 0,
+        limit: 8,
+        owners: [{ source: "local", session: owner }],
+        approximate: enabled,
+      },
+      async (path, params) => {
+        if (path.endsWith("status"))
+          return {
+            capabilities: [
+              "global_search_v1",
+              "global_search_browse_v1",
+              ...(supported ? ["global_search_spelling_v1"] : []),
+            ],
+          };
+        expect(params.approximate).toBe(allowed ? "true" : undefined);
+        return { ...page(), q: query, ...(allowed ? { approximate: true } : {}) };
+      },
+      () => true,
+    );
+  };
+  expect((await request(true, true)).sources[0]?.approximate).toBe(true);
+  for (const result of [
+    await request(false, true),
+    await request(true, false),
+    await request(true, true, "aede:genre:metal"),
+  ]) {
+    expect(result.errors).toEqual([]);
+    expect(result.sources[0]?.approximate).toBeUndefined();
+  }
+});
+it("never accepts an unsolicited approximate hit for automatic actions", async () => {
+  const result = await searchEngines(
+    {
+      query: "needle",
+      kind: "artists",
+      offset: 0,
+      limit: 8,
+      owners: [{ source: "local", session: owner }],
+    },
+    async (path) =>
+      path.endsWith("status")
+        ? { capabilities: ["global_search_v1", "global_search_spelling_v1"] }
+        : { ...page(), approximate: true },
+    () => true,
+  );
+  expect(result.sources).toEqual([]);
+  expect(result.errors).toHaveLength(1);
+});
 it("admits exact complete pages and rejects malformed counts, kinds and identities", () => {
   expect(parseGlobalSearch(page(), "needle", "artists", 0, 8).artists?.items[0]?.title).toBe(
     "Needle",
