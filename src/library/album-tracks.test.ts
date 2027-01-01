@@ -210,3 +210,36 @@ it("retains physical source sizes across pages and refuses conflicting source me
   });
   await expect(albumTrackDetails("release:fictional")).rejects.toThrow(/catalogue/);
 });
+
+it("shares simultaneous album pages and discards queued requests after navigation", async () => {
+  const owner = {
+    server: "https://music.example",
+    account: { id: "one", username: "one", role: "user" as const },
+  };
+  let release!: () => void;
+  const gate = new Promise<void>((done) => {
+    release = done;
+  });
+  vi.mocked(requestAede)
+    .mockClear()
+    .mockImplementation(async () => {
+      await gate;
+      return { items: rows.slice(0, 1), total: 1, offset: 0, scanned_at: 123 };
+    });
+  const held = { owner, current: () => true };
+  const duplicate = albumTracks("release:one", held);
+  const same = albumTracks("release:one", held);
+  const other = albumTracks("release:two", held);
+  const third = albumTracks("release:three", held);
+  let live = true;
+  const obsolete = albumTracks("release:obsolete", { owner, current: () => live });
+  live = false;
+  release();
+  const results = await Promise.all([duplicate, same, other, third, obsolete]);
+  expect(results.map((items) => items.length)).toEqual([1, 1, 1, 1, 0]);
+  expect(vi.mocked(requestAede).mock.calls.map((call) => call[1]?.ref)).toEqual([
+    "release:one",
+    "release:two",
+    "release:three",
+  ]);
+});

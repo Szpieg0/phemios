@@ -1,6 +1,6 @@
 import { batch, createMemo, createSignal, untrack } from "solid-js";
 import { t } from "../i18n";
-import { requestAede } from "../platform/desktop";
+import { presentationRead } from "./presentation-read";
 import { sourceCapabilities } from "./album-visibility";
 import { useLibrary } from "./context";
 import { CATALOGUE_PAGE_SIZE } from "./demand-catalogue";
@@ -201,7 +201,7 @@ export function createArtistDiscographyRead(
     const { artist, owner, source, snapshot } = key.current;
     const id = windowKey();
     const fetched = parseArtistDiscography(
-      await requestAede(
+      await presentationRead(
         "/api/v1/presentation/albums",
         {
           artist,
@@ -214,10 +214,9 @@ export function createArtistDiscographyRead(
             ? { contribution_offset: String(key.contributionOffset) }
             : {}),
         },
-        "GET",
-        null,
         source,
         owner,
+        admission.current,
       ),
       source,
       snapshot,
